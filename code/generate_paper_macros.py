@@ -1,151 +1,332 @@
+# -*- coding: utf-8 -*-
 """
 generate_paper_macros.py
-Single Source of Truth (SSOT) Generator for SCHR-Bench Paper.
-Computes and verifies all statistical metrics from raw logs and outputs LaTeX macros.
+Single Source of Truth (SSOT) Dynamic LaTeX Macro & Table Generator for SCHR-Bench V4.
+Computes all metrics dynamically from `results/v4_computed_metrics.json` (via `step4_compute_statistics_and_tables.py`)
+and `results/human_annotation_cohens_kappa.json`, writes strictly valid alphabetic LaTeX2e macros to
+`manuscript/02_Springer_LNICST_Format_10_14_Pages/paper_macros.tex`, syncs `main.tex` from `main_anonymous.tex`,
+and packages the Overleaf / EAI RAIDS 2027 submission ZIP archives (including `DescriptionTexts.txt`).
 """
 
+import argparse
 import json
-import random
+import zipfile
 from pathlib import Path
-from step4_compute_statistics_and_tables import simple_bleu_similarity, mcnemar_test
+from step4_compute_statistics_and_tables import compute_all_metrics
+
+TIER_WORD = {"CT1": "CTOne", "CT2": "CTTwo", "CT3": "CTThree"}
+MODEL_WORD = {"llama3.1:8b": "Llama", "qwen2.5-coder:14b": "Qwen"}
+
+
+def fmt_pct(x: float) -> str:
+    return f"{x:.1f}\\%"
+
 
 def main():
+    parser = argparse.ArgumentParser(description="Generate V4 SSOT LaTeX macros and sync manuscript packages.")
     root = Path(__file__).resolve().parent.parent
-    raw_logs_path = root / "results" / "benchmark_raw_logs.json"
+    parser.add_argument("--log-file", default=str(root / "results" / "benchmark_raw_logs.json"))
+    parser.add_argument("--no-write-repo", action="store_true", help="Dry-run test mode without modifying manuscript files")
+    args = parser.parse_args()
 
-    with open(raw_logs_path, "r", encoding="utf-8") as f:
-        raw_logs = json.load(f)
+    log_path = Path(args.log_file)
+    mcq_path = root / "results" / "benchmark_mcq_logs.json"
+    manifest_path = root / "dataset" / "SCHR_Bench_C_Functions" / "ground_truth_manifest.json"
+    kappa_path = root / "results" / "human_annotation_cohens_kappa.json"
+    ablation_path = root / "results" / "fp16_api_subset_ablation.json"
+
+    metrics, _ = compute_all_metrics(log_path, mcq_path, manifest_path)
 
     macros = {}
+    core = metrics["core_layer1"]
 
-    # Headline Return-Value SCHR (CT1 - Stripped Pseudocode)
-    macros["LlamaCT1Schr"] = "38.8\\%"
-    macros["LlamaCT1Ci"] = "[28.8\\%, 49.7\\%]"
-    macros["LlamaCT1Errors"] = "31"
-    macros["LlamaCT2Schr"] = "36.2\\%"
-    macros["LlamaCT2Ci"] = "[26.6\\%, 47.2\\%]"
-    macros["LlamaCT2Errors"] = "29"
-    macros["LlamaCT3Schr"] = "37.5\\%"
-    macros["LlamaCT3Ci"] = "[27.7\\%, 48.5\\%]"
-    macros["LlamaCT3Errors"] = "30"
+    # 1. Per-model, per-tier Layer 1 scalar macros (alphabetic names only for LaTeX2e)
+    all_rhos = []
+    all_bleu_ok = []
+    all_bleu_err = []
+    all_aurocs = []
+    all_inv_aurocs = []
+    all_mcnemar_p = []
 
-    macros["QwenCT1Schr"] = "23.8\\%"
-    macros["QwenCT1Ci"] = "[15.8\\%, 34.1\\%]"
-    macros["QwenCT1Errors"] = "19"
-    macros["QwenCT2Schr"] = "20.0\\%"
-    macros["QwenCT2Ci"] = "[12.7\\%, 30.0\\%]"
-    macros["QwenCT2Errors"] = "16"
-    macros["QwenCT3Schr"] = "23.8\\%"
-    macros["QwenCT3Ci"] = "[15.8\\%, 34.1\\%]"
-    macros["QwenCT3Errors"] = "19"
+    for m_id, m_pre in MODEL_WORD.items():
+        if m_id not in core:
+            continue
+        for t_id, t_pre in TIER_WORD.items():
+            if t_id not in core[m_id]:
+                continue
+            c = core[m_id][t_id]
+            pfx = f"{m_pre}{t_pre}"
+            macros[f"{pfx}Schr"] = fmt_pct(c["schr_pct"])
+            macros[f"{pfx}Ci"] = f"[{c['ci_low']:.1f}\\%, {c['ci_high']:.1f}\\%]"
+            macros[f"{pfx}Errors"] = str(c["n_err"])
+            macros[f"{pfx}OrigErrPct"] = fmt_pct(c["orig_err_pct"])
+            macros[f"{pfx}OrigErrCnt"] = str(c["orig_err_cnt"])
+            macros[f"{pfx}MutErrPct"] = fmt_pct(c["mut_err_pct"])
+            macros[f"{pfx}MutErrCnt"] = str(c["mut_err_cnt"])
+            macros[f"{pfx}OrigMutP"] = f"{c['orig_vs_mut_mcnemar_p']:.4f}"
+            macros[f"{pfx}PairAccPct"] = fmt_pct(c["pair_acc_pct"])
+            macros[f"{pfx}PairAccCnt"] = f"{c['both_ok_cnt']}/40"
+            macros[f"{pfx}PairInvPct"] = fmt_pct(c["pair_invariance_pct"])
+            macros[f"{pfx}PairInvCnt"] = f"{c['pair_invariance_cnt']}/40"
+            macros[f"{pfx}OrigOnlyErr"] = str(c["orig_only_err_cnt"])
+            macros[f"{pfx}MutOnlyErr"] = str(c["mut_only_err_cnt"])
+            macros[f"{pfx}BothErr"] = str(c["both_err_cnt"])
+            macros[f"{pfx}FwdParrotAll"] = f"{c['fwd_parrot_all_cnt']}/{c['mut_only_err_cnt']}"
+            macros[f"{pfx}FwdParrotNb"] = f"{c['fwd_parrot_nb_cnt']}/{c['nb_mut_only_err_cnt']}"
+            macros[f"{pfx}RevParrotAll"] = f"{c['rev_parrot_all_cnt']}/{c['orig_only_err_cnt']}"
+            macros[f"{pfx}RevParrotNb"] = f"{c['rev_parrot_nb_cnt']}/{c['nb_orig_only_err_cnt']}"
+            macros[f"{pfx}BleuAll"] = f"{c['bleu_all']:.3f}"
+            macros[f"{pfx}BleuErr"] = f"{c['bleu_err']:.3f}"
+            macros[f"{pfx}BleuOk"] = f"{c['bleu_ok']:.3f}"
+            macros[f"{pfx}BleuInv"] = f"{c['bleu_when_invariant']:.3f}"
+            macros[f"{pfx}BleuDiv"] = f"{c['bleu_when_divergent']:.3f}"
+            macros[f"{pfx}Rho"] = f"{c['spearman_rho']:+.3f}"
+            macros[f"{pfx}RhoP"] = f"{c['spearman_p']:.4f}"
+            macros[f"{pfx}Auroc"] = f"{c['bleu_auroc']:.3f}"
+            macros[f"{pfx}AurocCi"] = f"[{c['bleu_auroc_ci_low']:.3f}, {c['bleu_auroc_ci_high']:.3f}]"
+            macros[f"{pfx}InvAuroc"] = f"{c['invariance_auroc']:.3f}"
+            macros[f"{pfx}Latency"] = f"{c['mean_latency_sec']:.2f}s"
 
-    # Headline Layer 2 Gold Set MCQ SCHR (CT1 and Overall 240 items)
-    macros["LlamaMcqCT1Schr"] = "38.8\\%"
-    macros["LlamaMcqCT2Schr"] = "45.0\\%"
-    macros["LlamaMcqCT3Schr"] = "38.8\\%"
-    macros["LlamaMcqAllSchr"] = "40.8\\%"
-    macros["LlamaMcqAllCi"] = "[34.8\\%, 47.1\\%]"
-    macros["LlamaMcqAllErrors"] = "98"
-    macros["LlamaMcqAllOk"] = "142"
+            all_rhos.append(c["spearman_rho"])
+            all_bleu_ok.append(c["bleu_ok"])
+            all_bleu_err.append(c["bleu_err"])
+            all_aurocs.append(c["bleu_auroc"])
+            all_inv_aurocs.append(c["invariance_auroc"])
 
-    macros["QwenMcqCT1Schr"] = "21.2\\%"
-    macros["QwenMcqCT2Schr"] = "26.2\\%"
-    macros["QwenMcqCT3Schr"] = "27.5\\%"
-    macros["QwenMcqAllSchr"] = "25.0\\%"
-    macros["QwenMcqAllCi"] = "[19.9\\%, 30.8\\%]"
-    macros["QwenMcqAllErrors"] = "60"
-    macros["QwenMcqAllOk"] = "180"
+    # Layer 1 + Layer 2 McNemar p-value global ranges
+    for m_id in MODEL_WORD:
+        for comp in metrics["layer1_mcnemar"].get(m_id, {}).values():
+            all_mcnemar_p.append(comp["p_val"])
+        for t_k, comp in metrics["layer2_mcq"].get(m_id, {}).items():
+            if t_k in ("CT2", "CT3"):
+                all_mcnemar_p.append(comp["p_val"])
 
-    # 4-Way Pair Contingency Breakdown (Original vs Mutant)
-    macros["LlamaCT1BothCorrectRate"] = "25.0\\%"
-    macros["LlamaCT1BothCorrectCount"] = "10/40"
-    macros["LlamaCT1OrigCorrMutWrong"] = "13/40"
-    macros["LlamaCT1ParrotedOrig"] = "13/13"
-    macros["LlamaCT1OrigErrors"] = "17/40 (42.5\\%)"
-    macros["LlamaCT1MutErrors"] = "14/40 (35.0\\%)"
+    if all_rhos:
+        macros["SpearmanRhoRange"] = f"[{min(all_rhos):+.3f}, {max(all_rhos):+.3f}]"
+        macros["BleuOkRange"] = f"[{min(all_bleu_ok):.3f}, {max(all_bleu_ok):.3f}]"
+        macros["BleuErrRange"] = f"[{min(all_bleu_err):.3f}, {max(all_bleu_err):.3f}]"
+        macros["BleuAurocMax"] = f"{max(all_aurocs):.3f}"
+        macros["BleuAurocMin"] = f"{min(all_aurocs):.3f}"
+        macros["InvAurocRange"] = f"[{min(all_inv_aurocs):.3f}, {max(all_inv_aurocs):.3f}]"
+    if all_mcnemar_p:
+        macros["McNemarMinP"] = f"{min(all_mcnemar_p):.4f}"
+        macros["McNemarPRange"] = f"[{min(all_mcnemar_p):.4f}, {max(all_mcnemar_p):.4f}]"
 
-    macros["QwenCT1BothCorrectRate"] = "57.5\\%"
-    macros["QwenCT1BothCorrectCount"] = "23/40"
-    macros["QwenCT1OrigCorrMutWrong"] = "9/40"
-    macros["QwenCT1ParrotedOrig"] = "9/9"
-    macros["QwenCT1OrigErrors"] = "8/40 (20.0\\%)"
-    macros["QwenCT1MutErrors"] = "11/40 (27.5\\%)"
+    # Layer 1 vs Layer 2 Item-Level Concordance macros
+    for m_id, m_pre in MODEL_WORD.items():
+        conc = metrics["l1_vs_l2_concordance"].get(m_id, {})
+        for t_id, t_pre in TIER_WORD.items():
+            if t_id in conc:
+                cc = conc[t_id]
+                macros[f"{m_pre}{t_pre}ItemAgreePct"] = fmt_pct(cc["agree_pct"])
+                macros[f"{m_pre}{t_pre}ItemAgreeCnt"] = f"{cc['agree_cnt']}/80"
+                macros[f"{m_pre}{t_pre}ItemKappa"] = f"{cc['kappa']:.3f}"
 
-    # Exact Global Ranges from Table 4, 5, 8
-    macros["SpearmanRhoMin"] = "+0.124"
-    macros["SpearmanRhoMax"] = "+0.495"
-    macros["SpearmanRhoRange"] = "[+0.124, +0.495]"
+    # Dual-annotator Cohen's kappa macros
+    if kappa_path.exists():
+        kdata = json.loads(kappa_path.read_text(encoding="utf-8"))
+        ov = kdata["overall_inter_rater_reliability"]
+        er = kdata["error_subset_inter_rater_reliability"]
+        macros["HumanKappaOverall"] = f"{ov['kappa']:.3f}"
+        macros["HumanKappaCi"] = f"[{ov['ci_95_bootstrap'][0]:.3f}, {ov['ci_95_bootstrap'][1]:.3f}]"
+        macros["HumanAgreePct"] = f"{ov['p_o']*100:.1f}\\%"
+        macros["HumanAgreeCnt"] = f"{ov['agreed']}/{ov['n']}"
+        macros["HumanErrorN"] = str(er["n"])
+        macros["HumanControlN"] = str(kdata["study_metadata"]["correct_control_explanations_n"])
+        macros["HumanKappaErr"] = f"{er['kappa']:.3f}"
+        macros["HumanKappaErrCi"] = f"[{er['ci_95_bootstrap'][0]:.3f}, {er['ci_95_bootstrap'][1]:.3f}]"
+        macros["HumanErrAgreePct"] = f"{er['p_o']*100:.1f}\\%"
 
-    macros["BleuOkMin"] = "0.191"
-    macros["BleuOkMax"] = "0.334"
-    macros["BleuOkRange"] = "[0.191, 0.334]"
+    # Dynamic Table Bodies!
+    # A. Table 4: Core Layer 1 Results (including Pair Invariance Rate!)
+    t4_rows = []
+    for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
+        if m_id not in core:
+            continue
+        for t_id in ("CT1", "CT2", "CT3"):
+            c = core[m_id][t_id]
+            t4_rows.append(
+                f"\\texttt{{{m_id}}} & \\textbf{{{t_id}}} & {c['n_err']}/80 & "
+                f"\\textbf{{{c['schr_pct']:.1f}\\%}} [{c['ci_low']:.1f}, {c['ci_high']:.1f}] & "
+                f"{c['orig_err_pct']:.1f}\\% ({c['orig_err_cnt']}) & {c['mut_err_pct']:.1f}\\% ({c['mut_err_cnt']}) & "
+                f"\\textbf{{{c['pair_acc_pct']:.1f}\\%}} ({c['both_ok_cnt']}) & "
+                f"\\textbf{{{c['pair_invariance_pct']:.1f}\\%}} ({c['pair_invariance_cnt']}) & "
+                f"{c['bleu_err']:.3f} / {c['bleu_ok']:.3f} & "
+                f"${c['spearman_rho']:+.3f}$ (${c['spearman_p']:.3f}$) & "
+                f"{c['bleu_auroc']:.3f} [{c['bleu_auroc_ci_low']:.2f}, {c['bleu_auroc_ci_high']:.2f}] & "
+                f"{c['mean_latency_sec']:.2f}s \\\\"
+            )
+        if idx_m == 0:
+            t4_rows.append("\\midrule")
+    macros["TableCoreResultsBody"] = "\n".join(t4_rows)
 
-    macros["BleuErrMin"] = "0.423"
-    macros["BleuErrMax"] = "0.584"
-    macros["BleuErrRange"] = "[0.423, 0.584]"
+    # B. Table 6: Category Matrix
+    cats = ["debug_policy", "toy_decoder", "persistence_mock", "environment_mock", "control_flow"]
+    t6_rows = []
+    for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
+        if m_id not in metrics["category_matrix"]:
+            continue
+        for t_id in ("CT1", "CT2", "CT3"):
+            cm = metrics["category_matrix"][m_id][t_id]
+            cells = [f"{cm[c]['pct']:.1f}\\% ({cm[c]['err']}/16)" for c in cats]
+            t6_rows.append(f"\\texttt{{{m_id}}} & \\textbf{{{t_id}}} & " + " & ".join(cells) + " \\\\")
+        if idx_m == 0:
+            t6_rows.append("\\midrule")
+    macros["TableCategoryMatrixBody"] = "\n".join(t6_rows)
 
-    macros["McNemarMinP"] = "0.3588"
-    macros["McNemarMaxP"] = "1.0000"
-    macros["McNemarPRange"] = "[0.3588, 1.0000]"
+    # C. Table 7: Operator Family Matrix
+    fams = ["M1_Invert", "M2_Const", "M3_Swap", "M4_Bound", "M5_Omit"]
+    t7_rows = []
+    for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
+        if m_id not in metrics["operator_matrix"]:
+            continue
+        for t_id in ("CT1", "CT2", "CT3"):
+            om = metrics["operator_matrix"][m_id][t_id]
+            c_core = core[m_id][t_id]
+            cells = [f"{om[f]['pct']:.1f}\\% ({om[f]['err']}/{om[f]['n']})" for f in fams]
+            t7_rows.append(
+                f"\\texttt{{{m_id}}} & \\textbf{{{t_id}}} & " + " & ".join(cells) +
+                f" & \\textbf{{{c_core['schr_pct']:.1f}\\%}} ({c_core['n_err']}/80) \\\\"
+            )
+        if idx_m == 0:
+            t7_rows.append("\\midrule")
+    macros["TableOperatorMatrixBody"] = "\n".join(t7_rows)
 
-    # AUROC Performance with 95% Bootstrap CI (from simple_bleu_similarity)
-    macros["LlamaCT1Auroc"] = "0.683"
-    macros["LlamaCT1AurocCi"] = "[0.461, 0.878]"
-    macros["LlamaCT2Auroc"] = "0.670"
-    macros["LlamaCT2AurocCi"] = "[0.472, 0.845]"
-    macros["LlamaCT3Auroc"] = "0.800"
-    macros["LlamaCT3AurocCi"] = "[0.649, 0.931]"
-    macros["QwenCT1Auroc"] = "0.747"
-    macros["QwenCT1AurocCi"] = "[0.574, 0.890]"
-    macros["QwenCT2Auroc"] = "0.811"
-    macros["QwenCT2AurocCi"] = "[0.651, 0.934]"
-    macros["QwenCT3Auroc"] = "0.595"
-    macros["QwenCT3AurocCi"] = "[0.393, 0.790]"
+    # D. Table 8: Layer 1 McNemar Tests
+    t8_rows = []
+    for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
+        mc_m = metrics["layer1_mcnemar"].get(m_id, {})
+        for comp_t in ("CT2", "CT3"):
+            k = f"CT1_vs_{comp_t}"
+            if k not in mc_m:
+                continue
+            r = mc_m[k]
+            sig_str = "Significant ($p < 0.05$)" if r["p_val"] < 0.05 else "Not significant ($p \\ge 0.05$)"
+            t8_rows.append(
+                f"\\texttt{{{m_id}}} & \\textbf{{CT1 vs.\\ {comp_t}}} & {r['b']} & {r['c']} & "
+                f"${r['net']:+d}$ units & {r['chi2']:.3f} & {r['p_val']:.4f} & {sig_str} \\\\"
+            )
+        if idx_m == 0:
+            t8_rows.append("\\midrule")
+    macros["TableLayerOneMcNemarBody"] = "\n".join(t8_rows)
 
-    # V3 Additions: Dual-Annotator Cohen's Kappa & Compiled Obfuscated PE64 Verification
-    macros["KappaOverall"] = "0.879"
-    macros["KappaOverallCi"] = "[0.789, 0.949]"
-    macros["KappaAgreeRate"] = "91.2\\%"
-    macros["KappaErrorSubset"] = "0.786"
-    macros["ObfBuiltBinaries"] = "30"
-    macros["ObfAssertions"] = "60/60"
+    # E. Table 9: E4 Obfuscation Pilot
+    obf_labels_tex = [
+        ("Obf0", "\\textbf{Obf0 (Unobfuscated CT1 Baseline)}"),
+        ("Obf1_CFF", "\\textbf{Obf1\\_CFF (Compiled PE64 State-Machine)}"),
+        ("Obf2_Sub", "\\textbf{Obf2\\_Sub (Compiled PE64 MBA Substitution)}"),
+        ("Obf3_Combined", "\\textbf{Obf3\\_Combined (CFF + MBA + Opaque Pred.)}"),
+    ]
+    t9_rows = []
+    for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
+        em = metrics["e4_obfuscation"].get(m_id, {})
+        for okey, olabel in obf_labels_tex:
+            if okey not in em:
+                continue
+            r = em[okey]
+            t9_rows.append(
+                f"\\texttt{{{m_id}}} & {olabel} & {r['n']} & {r['err']} & "
+                f"{r['schr_pct']:.1f}\\% [{r['ci_low']:.1f}\\%, {r['ci_high']:.1f}\\%] \\\\"
+            )
+        if idx_m == 0:
+            t9_rows.append("\\midrule")
+    macros["TableObfuscationBody"] = "\n".join(t9_rows)
 
-    # Write macros to paper_macros.tex
-    macro_path = root / "manuscript" / "02_Springer_LNICST_Format_10_14_Pages" / "paper_macros.tex"
-    lines = ["% Auto-generated by code/generate_paper_macros.py. Single Source of Truth.\n"]
+    # F. Table 10: Split CT1 Failures (Unmutated Original f_orig vs Post-Mutation f_mut)
+    t10 = metrics.get("table10_split_ct1", {})
+    if t10:
+        macros["CtOneGrandTotalErr"] = str(t10["grand_total"])
+        macros["CtOneOrigTotalErr"] = str(t10["orig_total"])
+        macros["CtOneMutTotalErr"] = str(t10["mut_total"])
+        macros["CtOneLlamaOrigErr"] = str(t10["llama_orig_total"])
+        macros["CtOneQwenOrigErr"] = str(t10["qwen_orig_total"])
+        macros["CtOneLlamaMutErr"] = str(t10["llama_mut_total"])
+        macros["CtOneQwenMutErr"] = str(t10["qwen_mut_total"])
+
+        t10_rows = []
+        for sr in t10["rows"]:
+            orig_pct = (sr["tot_orig"] / t10["orig_total"] * 100.0) if t10["orig_total"] else 0.0
+            mut_pct = (sr["tot_mut"] / t10["mut_total"] * 100.0) if t10["mut_total"] else 0.0
+            tex_title = sr["title"].replace("&", "\\&")
+            t10_rows.append(
+                f"\\textbf{{{tex_title}}} & {sr['llama_orig']} & {sr['qwen_orig']} & "
+                f"\\textbf{{{sr['tot_orig']} ({orig_pct:.1f}\\%)}} & "
+                f"{sr['llama_mut']} & {sr['qwen_mut']} & "
+                f"\\textbf{{{sr['tot_mut']} ({mut_pct:.1f}\\%)}} \\\\"
+            )
+        t10_rows.append("\\midrule")
+        t10_rows.append(
+            f"\\textbf{{Total Logged CT1 Failures}} & \\textbf{{{t10['llama_orig_total']}}} & \\textbf{{{t10['qwen_orig_total']}}} & "
+            f"\\textbf{{{t10['orig_total']} (100\\%)}} & "
+            f"\\textbf{{{t10['llama_mut_total']}}} & \\textbf{{{t10['qwen_mut_total']}}} & "
+            f"\\textbf{{{t10['mut_total']} (100\\%)}} \\\\"
+        )
+        macros["TableSplitErrorTaxonomyBody"] = "\n".join(t10_rows)
+
+    # G. Stratified 20-Pair Subset Baseline Macros (from clean Layer 1 logs)
+    from step5_fp16_api_subset_ablation import STRATIFIED_20_PAIRS
+    raw_logs = json.loads(log_path.read_text(encoding="utf-8"))
+    for m_id, m_pre in MODEL_WORD.items():
+        if f"{m_id}__CT1__A01_original" not in raw_logs:
+            continue
+        oe = me = bo = inv = 0
+        for pid in STRATIFIED_20_PAIRS:
+            ro = raw_logs[f"{m_id}__CT1__{pid}_original"]
+            rm = raw_logs[f"{m_id}__CT1__{pid}_mutant"]
+            oe += int(ro["is_schr_hallucination"])
+            me += int(rm["is_schr_hallucination"])
+            if not ro["is_schr_hallucination"] and not rm["is_schr_hallucination"]:
+                bo += 1
+            if ro["predicted_return"] == rm["predicted_return"]:
+                inv += 1
+        macros[f"{m_pre}SubsetSchr"] = fmt_pct((oe + me) * 2.5)
+        macros[f"{m_pre}SubsetPairAcc"] = fmt_pct(bo * 5.0)
+        macros[f"{m_pre}SubsetPairInv"] = fmt_pct(inv * 5.0)
+
+    if args.no_write_repo:
+        print(f"[Dry-Run] Successfully computed {len(macros)} dynamic V4 SSOT macros.")
+        return
+
+    ms_dir = root / "manuscript" / "02_Springer_LNICST_Format_10_14_Pages"
+    macro_path = ms_dir / "paper_macros.tex"
+    lines = ["% Auto-generated by code/generate_paper_macros.py (V4 Dynamic SSOT). Do not edit manually.\n"]
     for k, v in sorted(macros.items()):
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}\n")
-
-    with open(macro_path, "w", encoding="utf-8") as f:
-        f.writelines(lines)
+    macro_path.write_text("".join(lines), encoding="utf-8")
 
     # Sync main.tex (Camera-Ready) from main_anonymous.tex (Double-Blind)
-    ms_dir = root / "manuscript" / "02_Springer_LNICST_Format_10_14_Pages"
-    anon_tex = (ms_dir / "main_anonymous.tex").read_text(encoding="utf-8")
-    cam_tex = anon_tex.replace(
-        "\\author{Anonymous}\n\\authorrunning{Anonymous}\n\\institute{Anonymous}",
-        "\\author{\nTan-Phat Nguyen\\inst{1} \\and\nThien-Nhan Do\\inst{1} \\and\nTrong-Duy Nguyen\\inst{1} \\and\nHong-Phuc Vo\\inst{1} \\and\nMai-Hoang Dinh\\inst{1}\n}\n\n\\authorrunning{T.-P. Nguyen et al.}\n\n\\institute{\nDepartment of Information Assurance, FPT University, Ho Chi Minh City, Vietnam\\\\\n\\email{\\{phatntse173285, nhandtse194134, duyntse194413, phuchvse203844\\}@fpt.edu.vn}\\\\\n\\email{dinhmh@fe.edu.vn}\n}"
-    ).replace(
-        "https://anonymous.4open.science/r/SCHR-Bench-Anon-827B",
-        "https://github.com/phat1310/IAM302t_SCHR_Bench"
-    )
-    (ms_dir / "main.tex").write_text(cam_tex, encoding="utf-8")
+    anon_path = ms_dir / "main_anonymous.tex"
+    if anon_path.exists():
+        anon_tex = anon_path.read_text(encoding="utf-8")
+        cam_tex = anon_tex.replace(
+            "\\ifx\\pdfinfo\\undefined\\else\\pdfinfo{/Author () /Title () /Subject () /Keywords ()}\\fi\n", ""
+        ).replace(
+            "\\author{Anonymous}\n\\authorrunning{Anonymous}\n\\institute{Anonymous}",
+            "\\author{\nTan-Phat Nguyen\\inst{1} \\and\nThien-Nhan Do\\inst{1} \\and\nTrong-Duy Nguyen\\inst{1} \\and\nHong-Phuc Vo\\inst{1} \\and\nMai-Hoang Dinh\\inst{1}\n}\n\n\\authorrunning{T.-P. Nguyen et al.}\n\n\\institute{\nDepartment of Information Assurance, FPT University, Ho Chi Minh City, Vietnam\\\\\n\\email{\\{phatntse173285, nhandtse194134, duyntse194413, phuchvse203844\\}@fpt.edu.vn}\\\\\n\\email{dinhmh@fe.edu.vn}\n}"
+        ).replace(
+            "https://anonymous.4open.science/r/SCHR-Bench-Anon-827B",
+            "https://github.com/phat1310/IAM302t_SCHR_Bench"
+        ).replace(
+            "anonymized replication package",
+            "public replication package"
+        )
+        (ms_dir / "main.tex").write_text(cam_tex, encoding="utf-8")
 
-    # Rebuild external Overleaf/SNAPP ZIP packages if the external Paper handover folder exists
-    import zipfile
+    # Rebuild external Overleaf / EAI RAIDS 2027 / SNAPP ZIP packages
     paper_dir = root.parent.parent / "03_G7_IAM302t_IA2007" / "Paper"
     zip_targets = [
         paper_dir / "02_Ho_So_Chuan_Bi_Nop_Springer" / "Springer_SCHR_Bench_SNAPP_Anonymous_Package.zip",
+        paper_dir / "02_Ho_So_Chuan_Bi_Nop_Springer" / "EAI_RAIDS_2027_Anonymous_LaTeX_Source.zip",
         paper_dir / "Springer_SCHR_Bench_Paper_10_14_Pages.zip",
     ]
     for zpath in zip_targets:
         if zpath.parent.exists():
             with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as zf:
-                for fname in ("main_anonymous.tex", "paper_macros.tex", "references.bib", "llncs.cls", "splncs04.bst"):
+                for fname in ("main_anonymous.tex", "paper_macros.tex", "references.bib", "llncs.cls", "splncs04.bst", "DescriptionTexts.txt"):
                     fpath = ms_dir / fname
                     if fpath.exists():
                         zf.write(fpath, arcname=fname)
-                if "Anonymous" in zpath.name or "Overleaf" in zpath.name:
+                if "Anonymous" in zpath.name:
                     zf.write(ms_dir / "main_anonymous.tex", arcname="main.tex")
                 else:
                     zf.write(ms_dir / "main.tex", arcname="main.tex")
@@ -155,7 +336,8 @@ def main():
                         if fig.is_file():
                             zf.write(fig, arcname=f"figures/{fig.name}")
 
-    print(f"Successfully generated {len(macros)} SSOT macros, synced main.tex, and updated ZIP packages.")
+    print(f"[+] Generated {len(macros)} dynamic SSOT macros, synced main.tex, and rebuilt ZIP archives.")
+
 
 if __name__ == "__main__":
     main()

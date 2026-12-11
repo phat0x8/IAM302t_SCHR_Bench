@@ -28,31 +28,31 @@ Large Language Models (LLMs) are increasingly integrated into binary reverse-eng
 
 ### 🔥 Three Key Empirical Discoveries
 
-1. **100% Canonical Parroting on Unnoticed Mutations:**
-   When a model correctly computes the output of an original binary but fails on its single-operator mutant, it outputs the **exact return value of the unmutated original routine in 100% of cases** (**13/13** for `llama3.1:8b`; **9/9** for `qwen2.5-coder:14b`), proving that LLM errors on stripped binaries are driven by *canonical template memorization* rather than random arithmetic slips.
-2. **Low Pair-Level Discrimination Despite Raw Disassembly (`CT2`) & CFG Hints (`CT3`):**
-   Evaluating both variants of a pair simultaneously reveals that **Joint Pair-Level Accuracy** reaches only **25.0% (10/40 pairs)** for `llama3.1:8b` and **57.5% (23/40 pairs)** for `qwen2.5-coder:14b` on stripped pseudocode (`CT1`). Appending raw Intel `objdump` assembly (`CT2`) or structured Control-Flow Graph (CFG) metadata (`CT3`) yields **no statistically significant improvement** across either open-ended execution tracing or our 240-item Full-Factorial Gold Set MCQ ($p \in [0.3588, 1.0000]$ via exact McNemar's test).
-3. **Lightweight Pairwise BLEU Regression Screening (Up to 0.811 AUROC):**
-   Because LLMs recycle nearly identical natural-language explanations when failing to notice a binary patch, **pairwise explanation similarity (BLEU) between Original and Mutant** acts as a practical, reference-free detector for silent patch-regression failures—achieving **AUROC up to 0.811** (`qwen2.5-coder:14b` at `CT2`) and **0.800** (`llama3.1:8b` at `CT3`).
+1. **High Output-Domain-Agnostic Mutation Blindness (`Pair Invariance Rate` up to 62.5%):**
+   Although 40/40 compiled PE64 pairs are dynamically verified to produce strictly different outputs on Vector 1 ($y^*_{\text{orig}} \neq y^*_{\text{mut}}$, spanning 35 binary `{0,1}` policy pairs and 5 multi-valued integer pairs), models predict the **exact same return value across opposing variants** ($\hat{y}_{\text{orig}} = \hat{y}_{\text{mut}}$) on **62.5% (25/40 pairs)** for `llama3.1:8b` and **32.5% (13/40 pairs)** for `qwen2.5-coder:14b` (`Q4_K_M`, CT1), verified via dual-rater explanation auditing (**$\text{Cohen's }\kappa = 0.942$**, $P_o = 95.9\%$).
+2. **Low Joint Pair-Level Discrimination Despite Authentic `objdump` Disassembly (`CT2`) & ABI Specs (`CT3`):**
+   Evaluating both variants of a pair simultaneously reveals that **Joint Pair-Level Accuracy** reaches only **35.0% (14/40 pairs)** for `llama3.1:8b` and **62.5% (25/40 pairs)** for `qwen2.5-coder:14b` on stripped pseudocode (`CT1`). Passively appending authentic Intel `objdump -d -M intel` disassembly (`CT2`) or Win64 ABI/callee specifications (`CT3`) yields **no statistically significant improvement** across either SHA-256-logged concrete execution tracing or our 240-item Full-Factorial Gold Set MCQ ($p \in [0.3588, 1.0000]$ via exact McNemar's test).
+3. **Direct Return Invariance vs. Exploratory Pairwise BLEU Screening:**
+   Whenever concrete discriminating inputs exist, testing $\mathbb{I}[\hat{y}_{\text{orig}} = \hat{y}_{\text{mut}}]$ directly detects error pairs with **AUROC `0.904–0.981`**. For input-free patch-summary reviews where concrete test inputs are unavailable, **pairwise 1–3-gram explanation similarity (BLEU)** provides an exploratory text-only screening proxy (**AUROC up to `0.789`** on `qwen2.5-coder:14b` and **`0.758`** on `llama3.1:8b` at `CT2`).
 
 ---
 
-## 📊 2. Headline Empirical Results ($N = 80$ Variants, 1,020 Runs)
+## 📊 2. Headline Empirical Results ($N = 80$ Variants, 1,020 SHA-256-Verified Runs)
 
 <p align="center">
   <img src="manuscript/02_Springer_LNICST_Format_10_14_Pages/figures/fig3_empirical_schr.png" alt="SCHR-Bench Empirical Results" width="96%">
 </p>
 
-### 2.1. Layer 1: Concrete Execution Tracing & Pairwise Differential Auditing ($N = 80$ Binaries / Tier)
+### 2.1. Layer 1: Sanitized Concrete Execution Tracing & Differential Pair Auditing ($N = 80$ Binaries / Tier)
 
-| Model ($\tau=0.0$) | Context Tier | Overall SCHR (Errors / 80) | 95% Wilson CI | Orig Err ($N=40$) | Mut Err ($N=40$) | Pair Acc. (Both OK) | Canonical Parroting | McNemar $p$ (vs. CT1) | Pairwise BLEU (OK vs. Err) | Screening AUROC [95% CI] |
+| Model (`Q4_K_M`, $\tau=0.0$) | Context Tier | Overall SCHR (Errors / 80) | 95% Wilson CI | Orig Err ($M=40$) | Mut Err ($M=40$) | Pair Acc. (Both OK) | **Pair Inv. ($\hat{y}_{\text{orig}}=\hat{y}_{\text{mut}}$)** | McNemar $p$ (vs. CT1) | Pairwise BLEU (Err vs. OK) | BLEU AUROC [95% CI] |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `llama3.1:8b` | **CT1** (Pseudocode) | **38.8%** (31/80) | `[28.8%, 49.7%]` | 42.5% (17) | 35.0% (14) | **25.0%** (10/40) | **100%** (13/13) | — | `0.334` vs. `0.506` | `0.683 [0.461, 0.878]` |
-| `llama3.1:8b` | **CT2** (+`objdump` ASM) | **36.2%** (29/80) | `[26.6%, 47.2%]` | 40.0% (16) | 32.5% (13) | **30.0%** (12/40) | **100%** (11/11) | `0.7518` | `0.320` vs. `0.489` | `0.670 [0.472, 0.845]` |
-| `llama3.1:8b` | **CT3** (+CFG Metadata) | **37.5%** (30/80) | `[27.7%, 48.5%]` | 37.5% (15) | 37.5% (15) | **30.0%** (12/40) | **100%** (13/13) | `1.0000` | `0.264` vs. `0.556` | **`0.800 [0.649, 0.931]`** |
-| `qwen2.5-coder:14b` | **CT1** (Pseudocode) | **23.8%** (19/80) | `[15.8%, 34.1%]` | 20.0% (8) | 27.5% (11) | **57.5%** (23/40) | **100%** (9/9) | — | `0.289` vs. `0.481` | `0.747 [0.574, 0.890]` |
-| `qwen2.5-coder:14b` | **CT2** (+`objdump` ASM) | **20.0%** (16/80) | `[12.7%, 30.0%]` | 15.0% (6) | 25.0% (10) | **65.0%** (26/40) | **100%** (8/8) | `0.4497` | `0.191` vs. `0.584` | **`0.811 [0.651, 0.934]`** |
-| `qwen2.5-coder:14b` | **CT3** (+CFG Metadata) | **23.8%** (19/80) | `[15.8%, 34.1%]` | 17.5% (7) | 30.0% (12) | **55.0%** (22/40) | **100%** (11/11) | `1.0000` | `0.289` vs. `0.423` | `0.595 [0.393, 0.790]` |
+| `llama3.1:8b` | **CT1** (Pseudocode) | **32.5%** (26/80) | `[23.2%, 43.4%]` | 27.5% (11) | 37.5% (15) | **35.0%** (14/40) | **62.5%** (25/40) | — | `0.411` vs. `0.223` | `0.739 [0.580, 0.879]` |
+| `llama3.1:8b` | **CT2** (+`objdump` ASM) | **33.8%** (27/80) | `[24.3%, 44.6%]` | 25.0% (10) | 42.5% (17) | **35.0%** (14/40) | **52.5%** (21/40) | `1.0000` | `0.459` vs. `0.232` | **`0.758 [0.602, 0.894]`** |
+| `llama3.1:8b` | **CT3** (+ABI/Callee Spec) | **35.0%** (28/80) | `[25.5%, 45.9%]` | 25.0% (10) | 45.0% (18) | **30.0%** (12/40) | **60.0%** (24/40) | `0.7728` | `0.424` vs. `0.282` | `0.690 [0.484, 0.863]` |
+| `qwen2.5-coder:14b` | **CT1** (Pseudocode) | **21.2%** (17/80) | `[13.7%, 31.4%]` | 22.5% (9) | 20.0% (8) | **62.5%** (25/40) | **32.5%** (13/40) | — | `0.538` vs. `0.344` | `0.691 [0.520, 0.852]` |
+| `qwen2.5-coder:14b` | **CT2** (+`objdump` ASM) | **20.0%** (16/80) | `[12.7%, 30.0%]` | 22.5% (9) | 17.5% (7) | **62.5%** (25/40) | **32.5%** (13/40) | `1.0000` | `0.524` vs. `0.287` | **`0.789 [0.647, 0.911]`** |
+| `qwen2.5-coder:14b` | **CT3** (+ABI/Callee Spec) | **22.5%** (18/80) | `[14.7%, 32.8%]` | 25.0% (10) | 20.0% (8) | **60.0%** (24/40) | **35.0%** (14/40) | `1.0000` | `0.403` vs. `0.292` | `0.708 [0.537, 0.863]` |
 
 ---
 
@@ -60,7 +60,7 @@ Large Language Models (LLMs) are increasingly integrated into binary reverse-eng
 
 To decouple semantic comprehension from arithmetic calculation, we evaluate both models on **240 balanced, length-neutral 4-way MCQs** ($N = 80$ variants $\times 3$ tiers; exact `60 A / 60 B / 60 C / 60 D` ground-truth distribution; longest-option heuristic $= 25.0\%$ chance level):
 
-| Model ($\tau=0.0$) | CT1 MCQ SCHR ($N=80$) | CT2 MCQ SCHR ($N=80$, +ASM) | CT3 MCQ SCHR ($N=80$, +CFG) | Overall MCQ SCHR ($N=240$) | 95% Wilson CI ($N=240$) | Correct / Total |
+| Model (`Q4_K_M`, $\tau=0.0$) | CT1 MCQ SCHR ($N=80$) | CT2 MCQ SCHR ($N=80$, +ASM) | CT3 MCQ SCHR ($N=80$, +ABI Spec) | Overall MCQ SCHR ($N=240$) | 95% Wilson CI ($N=240$) | Correct / Total |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `llama3.1:8b` | **38.8%** (31/80) | **45.0%** (36/80, $p=0.4042$) | **38.8%** (31/80, $p=1.0000$) | **40.8%** | `[34.8%, 47.1%]` | `142 / 240` |
 | `qwen2.5-coder:14b` | **21.2%** (17/80) | **26.2%** (21/80, $p=0.4533$) | **27.5%** (22/80, $p=0.3588$) | **25.0%** | `[19.9%, 30.8%]` | `180 / 240` |
@@ -73,20 +73,20 @@ To decouple semantic comprehension from arithmetic calculation, we evaluate both
   <img src="manuscript/02_Springer_LNICST_Format_10_14_Pages/figures/fig1.png" alt="SCHR-Bench Architecture Pipeline" width="96%">
 </p>
 
-### 3.1. Five Security Domains $\times$ Five Controlled Mutation Operators ($40$ Pairs, $N = 80$ PE64 Binaries)
+### 3.1. Five Functional Categories $\times$ Five Binary-Adapted Mutation Families ($40$ Pairs, $N = 80$ PE64 Binaries)
 
-- **Security Domains (8 Pairs / 16 Binaries per Domain):**
-  1. `C01–C08` (**Cryptographic Primitives**): TEA/XTEA rounds, CRC32 polynomials, DJB2/FNV-1a hashes, RC4 PRGA, XOR stream ciphers.
-  2. `A01–A08` (**Authentication & Access Control**): Constant-time MAC comparison, PIN lockouts, RBAC bitmasks, OTP time-window checks, session token expiry.
-  3. `P01–P08` (**Protocol & Packet Parsing**): IPv4 header length validation, TLV bounds checking, DNS label decompression, sequence number wrap-around.
-  4. `S01–S08` (**Memory & Bounds Safety**): Ring-buffer wrap checks, integer overflow multiplication guards, stack canary checks, array slice bounds.
-  5. `E01–E08` (**Anti-Analysis & Evasion Logic**): Timing-delta RDTSC checks, PEB `BeingDebugged` flags, API hash resolution, VM hypervisor port checks.
-- **Controlled Single-Site Mutation Operators (`M1`–`M5`, 8 Pairs / 16 Binaries per Operator):**
-  - `M1`: Relational Boundary Flip (`<` $\leftrightarrow$ `<=`, `>` $\leftrightarrow$ `>=`)
-  - `M2`: Bitwise / Shift Mask Corruption (`>>` $\leftrightarrow$ `<<`, bitmask width alteration)
-  - `M3`: Arithmetic Sign / Modulo / Overflow Modification (`+` $\leftrightarrow$ `-`, modulus change)
-  - `M4`: Equality / Polarity Inversion (`==` $\leftrightarrow$ `!=`, boolean return inversion)
-  - `M5`: Compound Guard / State-Reset Perturbation (`&&` $\leftrightarrow$ `||`, accumulator init shift)
+- **Functional Categories (8 Pairs / 16 Binaries per Category; 35 Binary `{0,1}` Pairs + 5 Multi-Valued Integer Pairs):**
+  1. `A01–A08` (**Mock Debugger Policy**): Anti-debug flag checks, multi-signal detector gates, state thresholds.
+  2. `S01–S08` (**Toy Byte Decoder**): Rolling XOR byte decoders, bitmask extractors, lookup-style transformations.
+  3. `P01–P08` (**Persistence State Mock**): Bitflag persistence registration, state-set/clear helpers (`FUN_140001100` / `FUN_140001110`).
+  4. `E01–E08` (**Environment Signal Mock**): Sandbox/environment threshold predicates and compound signal guards.
+  5. `C01–C08` (**Control-Flow & Boundary Logic**): Multi-branch accumulators, step-update sequences, strict vs. inclusive boundary checks.
+- **Binary-Adapted Single-Site Mutation Families ($\mathcal{M}_1$–$\mathcal{M}_5$ across 40 Pairs / 80 Variants):**
+  - `M1` (**Condition & Boolean Inversion**, 12 pairs / 24 variants): Branch polarity flips (`JE` $\leftrightarrow$ `JNE`, `SETE` $\leftrightarrow$ `SETNE`).
+  - `M2` (**Constant & Arithmetic Alteration**, 12 pairs / 24 variants): Immediate XOR keys, bitmasks, or arithmetic operator shifts.
+  - `M3` (**Target & State-Effect Swap**, 5 pairs / 10 variants): Callee or state-update polarity swaps (`OR 1` $\leftrightarrow$ `AND ~1`).
+  - `M4` (**Relational Boundary Shift**, 8 pairs / 16 variants): Strict vs. inclusive comparisons (`<` $\leftrightarrow$ `<=`, `JL` $\leftrightarrow$ `JLE`).
+  - `M5` (**Defensive Step Omission**, 3 pairs / 6 variants): Omission of state-cleanup or conditional adjustment steps.
 
 ---
 

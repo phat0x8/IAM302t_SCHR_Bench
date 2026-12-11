@@ -1,105 +1,52 @@
-# BÁO CÁO GIẢI TRÌNH & TIẾP THU Ý KIẾN ĐÓNG GÓP CỦA GIẢNG VIÊN HƯỚNG DẪN
-## ĐỀ TÀI: SCHR-Bench — Đo Lường Ảo Giác Security-Critical Của LLM Trong Dịch Ngược Nhị Phân Bằng Ground Truth Đột Biến
-### Kính gửi: Thầy Mai Hoàng Dinh (dinhmh@fe.edu.vn)
-### Đơn vị: Bộ môn An toàn Thông tin, Đại học FPT TP. Hồ Chí Minh — Lớp IA2007 (Học kỳ Fall 2026)
-### Nhóm thực hiện: Nhóm 7 (Đại diện: Nguyễn Tấn Phát - Leader)
-### Ngày báo cáo: 05/11/2026 | Git Commit: `75973cb` (nhánh `dev` và `main`)
+---
+title: "Báo Cáo Giải Trình & Tiếp Thu Toàn Diện Góp Ý V4 Của Thầy Mai Hoàng Đỉnh"
+project: "SCHR-Bench (Security-Critical Hallucination Rate Benchmark)"
+group: "Group 7 - IA2007 (IAM302t)"
+supervisor: "Thầy Mai Hoàng Đỉnh (dinhmh@fe.edu.vn)"
+target_venue: "EAI RAIDS 2027 (Đà Nẵng — Springer LNICST, Scopus/WoS, Hạn nộp gia hạn: 01/01/2027)"
+date: 2026-12-11
+status: "V4 Complete — 540 Sanitized Runs Re-Executed & Verified"
+---
+
+# 📋 BÁO CÁO GIẢI TRÌNH & TIẾP THU GÓP Ý PHẢN BIỆN VÒNG 4 (V4)
+**Kính gửi:** Thầy **Mai Hoàng Đỉnh** — Giảng viên hướng dẫn & Tác giả liên hệ (*Corresponding Author*)  
+**Nhóm thực hiện:** Nhóm 7 — Lớp `IA2007` (Nguyễn Tấn Phát, Đỗ Thiện Nhân, Nguyễn Trọng Duy, Võ Hồng Phúc)  
+**Đích nộp bài duy nhất (No Dual Submission):** **EAI RAIDS 2027** (*3rd EAI International Conference on Responsible Artificial Intelligence and Data Science*, Đà Nẵng, Việt Nam — Kỷ yếu **Springer LNICST**, Index Scopus/WoS/DBLP; **hạn nộp chính thức trên trang chủ đã gia hạn đến `01/01/2027`**).
 
 ---
 
-> [!IMPORTANT]
-> **Kính thưa Thầy Mai Hoàng Dinh,**
-> Nhóm 7 xin chân thành cảm ơn Thầy vì bản nhận xét và góp ý vô cùng chi tiết, sâu sắc và mang tính học thuật phản biện cao trong file `Gop_y_G7.pdf` (5 trang). Những góp ý của Thầy đã chỉ ra chính xác các "gót chân Achilles" về phương pháp luận, tính nghiêm cẩn của số liệu thống kê, và rủi ro rò rỉ prompt mà nếu gửi đi các hội nghị quốc tế (IEEE/Springer LNCS) chắc chắn sẽ bị bắt bẻ hoặc từ chối.
-> 
-> Trong tuần qua, nhóm đã nghiêm túc tiếp thu **100% các ý kiến của Thầy**, hoàn thành toàn bộ đợt nâng cấp học thuật gồm cả **Phase 1 (Chỉnh sửa bài báo, định vị lại giả thuyết)** và **Phase 2 (Thực nghiệm chạy lại 160 lượt CT3 sạch trên Ollama và tích hợp Case Study mã độc thật Gh0stRAT PE32)**.
-> 
-> Báo cáo này nhằm giải trình chi tiết từng điểm đã được tiếp thu, đối chiếu với vị trí sửa đổi trong Paper và Repository để Thầy tiện theo dõi và đánh giá nhanh chóng nhất.
+## 🚨 1. Giải Quyết Triệt Để Vấn Đề Số 1: Research Integrity — Chạy Lại Thật 100% Toàn Bộ 540 Lượt Layer 1
+
+- **Tiếp thu góp ý của Thầy:** Ở bản thảo V3, văn bản Mục 4.3 đã sửa trước câu chữ nhưng chưa kích hoạt chạy lại file log `results/benchmark_raw_logs.json`. Nhóm xin nghiêm túc rút kinh nghiệm và đã chọn **Phương án (a) — Khuyến nghị cao nhất của Thầy**:
+  1. **Làm sạch tuyệt đối ngữ cảnh `CT1–CT3` (`code/extract_contexts.py`):**
+     - `CT2` nhúng trực tiếp hợp ngữ thật `objdump -d -M intel` trích xuất từ 80 file PE64 (`-O2 -s`), ẩn danh toàn bộ ký hiệu hàm phụ (`<target>` $\rightarrow$ `<FUN_140001140>`, `<mock_add>` $\rightarrow$ `<FUN_140001100>`, `<mock_remove>` $\rightarrow$ `<FUN_140001110>`), xóa bỏ hoàn toàn khối pseudo-assembly giả lập cũ.
+     - `CT3` chỉ cung cấp ánh xạ thanh ghi Win64 ABI (`ECX, EDX, R8D`), bảng hằng số Hex-sang-Decimal và đặc tả hàm con tĩnh — **xóa sạch 100% trường `semantic_target` lẫn `Functional Category`**.
+  2. **Chạy lại thật toàn bộ `540/540` lượt Layer 1 trên WSL2 Ollama (`RTX 3060 Laptop 6GB VRAM`, `Q4_K_M`, tổng thời gian chạy thực tế `8,702.6 giây` $\approx 2.42$ giờ):**
+     - Mỗi bản ghi trong `results/benchmark_raw_logs.json` đều lưu kèm mã băm **`prompt_sha256`**, dấu thời gian thực thi **`timestamp_utc`** (`2026-12-11T...Z`), và nhãn lượng tử hóa chính xác **`model_quantization: "Q4_K_M"`** (đã xác minh từ GGUF blob digest cho cả hai model).
+     - Đúng như Thầy dự đoán, khi nhúng `objdump` thật ở `CT2`, độ trễ trung bình (`latency`) tăng rõ rệt (`8.27s` ở CT1 $\rightarrow$ `12.29s` ở CT2 trên LLaMA-3.1 8B; `21.45s` $\rightarrow$ `22.66s` $\rightarrow$ `24.15s` trên Qwen2.5-Coder 14B) và toàn bộ bảng biểu, hệ số `BLEU`, `AUROC`, `Fig. 3` đã được tính mới tự động 100% từ log sạch!
 
 ---
 
-## I. TỔNG HỢP CÁC NÂNG CẤP VÀ ĐỘT PHÁ ĐÃ HOÀN THÀNH
+## 📊 2. Ma Trận Đối Chiếu 1–1 Toàn Bộ Góp Ý V4 Của Thầy & Kết Quả Thực Nghiệm Mới
 
-1. **Loại bỏ triệt để rò rỉ dữ liệu (Prompt Leakage) ở Layer 1 CT3**:
-   - Chạy lại toàn bộ **160 lượt suy luận Layer 1 CT3** trên cụm máy trạm Ollama (`llama3.1:8b` và `qwen2.5-coder:14b`) với prompt đã làm sạch hoàn toàn trường `semantic_target`.
-   - Kết quả mới độc lập và khách quan: SCHR LLaMA-3.1 CT3 đạt **37.5%** ($30/80$), Qwen-2.5-Coder CT3 đạt **23.8%** ($19/80$).
-   - Cập nhật lại kiểm định McNemar chính xác: LLaMA CT1 vs CT3 ($b=8, c=7, p=1.0000$), Qwen CT1 vs CT3 ($b=5, c=5, p=0.7518$). Hiện tượng suy giảm/bão hòa khi thêm Assembly được bảo vệ vững chắc bằng dữ liệu sạch 100%.
-
-2. **Bổ sung thực nghiệm đối chiếu trên Mã độc thực tế (Real Malware Grounding)**:
-   - Đưa mẫu mã độc nổi tiếng **Gh0stRAT PE32 (vòng lặp giải mã XOR cấu hình C2)** vào bài báo thành một mục riêng biệt (*Section VII trong Springer, Section VI trong IEEE*).
-   - Tiến hành Static Forensic Analysis trong Ghidra Headless: Chứng minh LLM vẫn mắc lỗi **Canonical Parroting** (nhận diện thành hàm giải mã `RC4_Crypt` kinh điển của Gh0stRAT nguyên bản, bỏ qua việc giá trị khóa XOR đột biến `0xA5` đã làm lệch hoàn toàn kết quả giải mã).
-
-3. **Tái cấu trúc và chuẩn hóa học thuật các giả thuyết theo góp ý**:
-   - **M1 (Động cơ & Trích dẫn)**: Chuẩn hóa trích dẫn nguyên văn Basque et al. (NDSS 2026 - giảm tốc độ hiểu $\ge 231\%$) và Pordanesh & Tan (2024 - mẫu $n=15$, trích dẫn đầy đủ 1 lần ở Introduction).
-   - **M4 (Reframing RQ2)**: Viết lại RQ2 tách bạch: (a) BLEU giữa giải thích và ground truth không phản ánh tính đúng đắn ngữ nghĩa an ninh (ủng hộ H2); (b) BLEU cặp giữa bản mô tả gốc và bản mô tả đột biến là tín hiệu phát hiện rẻ tiền (AUROC đạt tới $0.811$ trên Qwen và $0.683$ trên LLaMA).
-   - **M5 (Giới hạn công suất thống kê McNemar)**: Trình bày thận trọng giới hạn công suất trên $N=80$ ($b, c \in [6, 14]$) và nhấn mạnh sự thoái lui ở LLaMA-3.1 khi thêm Assembly ($38.8\% \to 45.0\%$).
-   - **M6 (Hạ RQ4)**: Hạ RQ4 từ đóng góp phương pháp luận chính xuống thành **Preliminary Pilot Observation** ($N=10$, Wilson Score CI $[16.8\%, 68.7\%]$).
-   - **Thanh lọc VeRA**: Cắt bỏ hoàn toàn việc so sánh với đề tài VeRA (Group 1), chuyển thành mục định vị khoa học phổ quát: *Differential Mutation Testing vs. Atomic Fact Verification*.
-   - **Baseline ngẫu nhiên (Table 6)**: Bổ sung Random Guessing Baseline ($75.0\%$ lỗi / $25.0\%$ chính xác) để người đọc dễ dàng định vị mức lỗi $21.2\% - 45.0\%$ của các LLM.
-   - **Phân tích Category S**: Bổ sung phân tích hiện tượng thiên kiến ghi nhớ khuôn mẫu (Template Memorization Bias) ở bài toán Toy Byte Decoder.
+| Hạng mục Góp ý trong `G7_Gop_y_PP_V4.md` | Cách Giải Quyết & Số Liệu Thực Nghiệm Mới Nhất (V4) | Vị trí trong Paper V4 |
+| :--- | :--- | :--- |
+| **1. Layer 1 Research Integrity (`540 runs`)** | Đã chạy lại thật 100% toàn bộ **540 lượt Layer 1** với `objdump -d -M intel` thật và ngữ cảnh sạch 0 rò rỉ nhãn; gắn mã băm `SHA-256` & `UTC timestamp` cho từng lượt chạy. | Section 3.1, 3.3, Table 4, 6, 7, 8, 9, 10 & Fig. 3 |
+| **2a. Xóa nhận định sai *"fail specifically on fine-grained mutation semantics"*** | Đã xóa bỏ hoàn toàn câu suy diễn cũ; phân tích khách quan lỗi hai chiều giữa bản gốc và đột biến (`Orig Err` vs. `Mut Err`: trên bộ chạy sạch mới, LLaMA CT1 sai `27.5%` [11/40] trên `orig` và `37.5%` [15/40] trên `mut`; Qwen CT1 sai `22.5%` [9/40] trên `orig` và `20.0%` [8/40] trên `mut`). | Section 4.1 & Section 4.2 |
+| **2b. Báo cáo miền đầu ra `{0, 1}` vs. đa trị & Reverse Matching** | Báo cáo rõ **35/40 cặp (`87.5%`) có đầu ra nhị phân `{0, 1}`** và **5/40 cặp (`12.5%`: `C03, C04, P02, P05, P07`) có đầu ra nguyên đa trị**. Bỏ cách gọi overclaim *"deterministic Canonical Parroting"*, tách riêng số liệu khớp nhãn đối diện trên nhóm 5 cặp đa trị cùng chiều ngược lại (*Reverse Matching* trên `orig`-only errors). | Section 3.2 & Section 4.2 (Item 2) |
+| **2c. Bổ sung Metric Vàng: `Pair Invariance Rate` ($\hat{y}_{\text{orig}} = \hat{y}_{\text{mut}}$)** | Thay thế hoàn toàn `Mutant Miss Rate` bằng **`Pair Invariance Rate` (PIR)** ngay tại Eq. (2), đưa thẳng vào **Abstract**, **Table 4** và **Panel (b) của Fig. 3**. Kết quả sạch V4: **`62.5%` (25/40 cặp)** trên LLaMA-3.1 CT1 và **`32.5%` (13/40 cặp)** trên Qwen2.5-Coder CT1 dự đoán cùng một giá trị bất biến dù 40/40 cặp đều phân kỳ thực thi động! | Abstract, Eq. (2), Table 4, Section 4.2 & Fig. 3(b) |
+| **2d. Tách nhân quả `Table 10` theo `Original` vs. `Mutant`** | Đã tách **Table 10** thành 2 nhóm cột độc lập: **Unmutated Baseline Failures ($f_{\text{orig}}$, $n=20$)** và **Post-Mutation Failures ($f_{\text{mut}}$, $n=23$)** trên tổng số 43 lỗi CT1 mới, chấm dứt việc gán lỗi $f_{\text{orig}}$ cho toán tử đột biến. Kiểm định chéo 2 Rater trên tập giải thích CT1 mới ($N=73$: 43 lỗi + 30 đối chứng) đạt **$\text{Cohen's }\kappa = 0.942$** (`[0.867, 1.000]`, $P_o = 95.9\%$). | Section 5 & Table 10 (`tab:error_taxonomy`) |
+| **3a–3c. Thống nhất giọng văn BLEU/AUROC & Tính vòng tròn (Circularity)** | Đã bỏ chữ *"significantly"* trên Abstract, đồng bộ Conclusion theo đúng giọng thận trọng *"exploratory text-only screening proxy for input-free patch reviews"*, và so sánh trực tiếp với chỉ báo $\mathbb{I}[\hat{y}_{\text{orig}} = \hat{y}_{\text{mut}}]$ (đạt AUROC `[0.904, 0.981]` so với BLEU $\le 0.789$). | Abstract, Section 3.2, Section 4.2 (Item 3) & Conclusion |
+| **4.1 & 4.2. Vẽ lại mới 100% `Fig. 1` & `Fig. 2` (`300 DPI`)** | • **`Fig. 1`:** Vẽ lại hoàn toàn bằng code vector (`300 DPI`), xóa sạch các nhãn sai lệch (`NSA Ghidra 11.3.2 Headless`, `CT4`, `BLEU-4`, `OLLVM`, `VMProtect v3.6+`).<br>• **`Fig. 2`:** Thay hoàn toàn ví dụ giả `IsDebuggerPresent()` bằng **2 cặp hàm thật trích nguyên bản từ benchmark**: `A01` (miền nhị phân `{0,1}`, `sete al` vs. `setne al`) và `C03` (miền đa trị, lược bỏ `cmp r8d,0x1; adc eax,0xffffffff`). | Figure 1 (`fig1.png`), Figure 2 (`fig2_decompilation_diff.png`) & Figure 3 |
+| **4.3. Quantization Tag (`Q4_K_M`), ký hiệu 5 nhóm `A, S, P, E, C` & Harness `modelapi.vn`** | • Đã kiểm tra trực tiếp GGUF manifest blob trên WSL2: xác nhận **cả `llama3.1:8b` lẫn `qwen2.5-coder:14b` đều là `Q4_K_M`** (sửa lại chỗ ghi nhầm `Q4_0` trước đây) trên `RTX 3060 Laptop 6GB VRAM`.<br>• Sửa `"A–C"` thành tường minh 5 nhóm `A, S, P, E, C`.<br>• Tích hợp sẵn script `code/step5_fp16_api_subset_ablation.py` kết nối `https://modelapi.vn/v1` để bổ sung ngay kết quả Frontier API khi nạp xong token. | Section 3.3 & Section 7.2 (Item 4) |
+| **4.4–4.10. Toàn bộ các điểm Minor & Chuẩn nộp EAI RAIDS 2027** | • Sửa trích dẫn Pordanesh & Tan trên Abstract thành *"substantial GPT-4 errors"*.<br>• Phát biểu tường minh 4 giả thuyết `H1–H4`; bỏ định nghĩa `CT4` và `Mutant Miss Rate` thừa; chuyển đường dẫn script xuống mục *Data and Artifact Availability*.<br>• Tính độ đồng thuận theo từng item giữa Layer 1 & Layer 2 (`68.8%–71.2%`, $\kappa \in [0.322, 0.406]$ trên LLaMA; `78.8%–80.0%`, $\kappa \in [0.402, 0.468]$ trên Qwen).<br>• Bỏ con số `"100% accuracy"` trên 2 hàm Gh0stRAT và thống nhất cụm *"lightly obfuscated outer loader stub"*.<br>• Bổ sung **`DescriptionTexts.txt` (EU Accessibility Alt-Text)** cho toàn bộ Hình & Bảng theo đúng quy định mới của **EAI RAIDS 2027 / Springer LNICST**. | Toàn bộ bản thảo & `DescriptionTexts.txt` |
 
 ---
 
-## II. MA TRẬN GIẢI TRÌNH VÀ TIẾP THU CHI TIẾT (1-TO-1 MAPPING MATRIX)
+## 📦 3. Hồ Sơ Bàn Giao Gửi Thầy Đánh Giá & Nộp Cổng EAI Confy+ (`02_Ho_So_Chuan_Bi_Nop_Springer/`)
 
-| STT | Ý kiến đóng góp của Thầy Dinh (`Gop_y_G7.pdf`) | Tiếp thu & Biện pháp xử lý của Nhóm 7 | Vị trí cập nhật trong Paper (Springer / IEEE) & Repo |
-| :---: | :--- | :--- | :--- |
-| **M1** | **Trích dẫn động cơ thiếu chuẩn xác**: Câu đầu trích Basque et al. "231% time loss" chưa đúng nguyên văn (họ đo "understanding rate slowdown"); Pordanesh & Tan mẫu nhỏ ($n=15$) nhưng lặp lại 46.7% nhiều lần gây cảm giác overclaim. | - Sửa lại nguyên văn thuật ngữ: *"analysts experienced $\ge 231\%$ degradation in code understanding rates when vulnerability hallucinations were injected"*.<br>- Nêu rõ cỡ mẫu $n=15$ ($7/15$ stealth, $4/15$ persistence) của Pordanesh & Tan.<br>- Toàn bộ bài chỉ nêu đầy đủ một lần duy nhất ở Introduction; các mục sau chỉ dẫn chiếu ngắn gọn. | - **Springer**: Section 1 (trang 1-2)<br>- **IEEE**: Section I (trang 1)<br>- File `references.bib` cập nhật chú thích kiểm chứng. |
-| **M2** | **Rò rỉ Prompt (Prompt Leakage) ở Layer 1 CT3**: File log cho thấy prompt Layer 1 CT3 bị nhiễm trường `semantic_target` (chứa sẵn câu trả lời). Cần chạy lại sạch hoặc không dùng để kết luận. | - Đã tiến hành chạy lại mới **160 lượt Layer 1 CT3** độc lập trên máy trạm Ollama với template prompt sạch 100% (bỏ hoàn toàn `semantic_target`).<br>- Tính toán lại toàn bộ bảng số liệu: LLaMA CT3 = 37.5%, Qwen CT3 = 23.8%.<br>- Cập nhật lại kiểm định McNemar chính xác trong Table 5. | - **Springer**: Section 4.3, Table 3, Table 5<br>- **IEEE**: Section IV.C, Table III, Table V<br>- Log thực nghiệm sạch: `results/benchmark_raw_logs.json`<br>- Script tái lập: `code/step3_rerun_ct3_clean.py`. |
-| **M3** | **Thiếu đối chiếu trên subroutine mã độc thực tế**: Benchmark hoàn toàn trên mã tự tạo (mock logic). Cần minh chứng tính khái quát hóa trên mã độc thật. | - Bổ sung một mục độc lập: **Operational Grounding: Real-World Malware Case Study (Gh0stRAT PE32)**.<br>- Sử dụng Ghidra headless phân tích tĩnh cấu trúc vòng lặp giải mã XOR cấu hình C2 của Gh0stRAT.<br>- Minh chứng thực tế: LLM bị ảo giác Canonical Parroting, nhận định nhầm thành giải mã RC4 chuẩn dù khóa XOR đã bị đột biến thành `0xA5`. | - **Springer**: Section 7 (trang 11-12)<br>- **IEEE**: Section VI (trang 8)<br>- Thư mục dữ liệu: `dataset/gh0st_pe32_study/`. |
-| **M4** | **BLEU đảo chiều và Diễn giải RQ2**: Bảng 4 cho thấy BLEU giữa $f$ và $f'$ tương quan thuận với SCHR ($\rho = +0.495$). Giải thích cũ gượng ép. | - Tách RQ2 thành 2 luận điểm khoa học rõ ràng:<br>  *(a)* Surface BLEU so với ground truth không bắt được ngữ nghĩa an ninh (ủng hộ Giả thuyết H2).<br>  *(b)* BLEU cặp giữa lời giải thích gốc và lời giải thích đột biến đóng vai trò như một bộ phát hiện ảo giác hậu kiểm chi phí thấp (AUROC đạt $0.811$ trên Qwen và $0.683$ trên LLaMA). | - **Springer**: Section 4.2 (trang 7-8)<br>- **IEEE**: Section IV.B (trang 5-6). |
-| **M5** | **Cỡ mẫu McNemar nhỏ ($N=80$) và Kết luận CT1 vs CT2/CT3**: Các ô bất đồng vị $b, c$ nhỏ ($6 \le b, c \le 14$), kết luận "Assembly không giúp ích gì" là khẳng định quá mức so với công suất thống kê. | - Nhóm đã viết lại thận trọng: Thừa nhận giới hạn công suất thống kê của mẫu $N=80$.<br>- Chuyển trọng tâm phân tích vào hiện tượng **Assembly-induced regression** thực nghiệm ở LLaMA-3.1: khi thêm Assembly thô (CT2), tỷ lệ lỗi tăng từ $38.8\%$ lên $45.0\%$ do mô hình bị nhiễu ngữ cảnh. | - **Springer**: Section 4.3 (trang 8-9)<br>- **IEEE**: Section IV.C (trang 6-7). |
-| **M6** | **RQ4 (OLLVM Obfuscation) cỡ mẫu nhỏ ($N=10$) và là mô phỏng**: Đưa vào đóng góp chính gây rủi ro bị reject cao. | - Hạ RQ4 thành **Preliminary Pilot Observation**.<br>- Rút khỏi danh sách đóng góp cốt lõi (Contributions) ở Introduction.<br>- Báo cáo khoảng tin cậy Wilson rộng $[16.8\%, 68.7\%]$ và đưa việc mở rộng quy mô sang phần Future Work. | - **Springer**: Section 1 & Section 4.4<br>- **IEEE**: Section I & Section IV.D. |
-| **S1** | **Xóa bỏ so sánh nội bộ với VeRA**: Bài báo học thuật không nên so sánh trực diện với đề tài nội bộ trường/lớp (VeRA - Group 1). | - Cắt bỏ hoàn toàn Bảng 1 (VeRA vs SCHR-Bench) và Section 2.2 cũ.<br>- Thay thế bằng tiểu mục học thuật chuẩn mực: *Differential Mutation Testing vs. Atomic Fact Verification in Code Analysis*. | - **Springer**: Section 2.2 (trang 3-4)<br>- **IEEE**: Section II (trang 2). |
-| **S2** | **Hình 2 (Figure 2) gây hiểu lầm**: Các nhãn `/* CRITICAL MUTATION */` và `JZ/JNZ` trông như nằm trong prompt gửi cho LLM. | - Bổ sung chú thích rõ ràng trong Caption và Thuyết minh: Các chú thích và nhãn mũi tên màu đỏ hoàn toàn do tác giả thêm vào nhằm minh họa trực quan cho người đọc, hoàn toàn không xuất hiện trong prompt gửi cho LLM. | - **Springer**: Caption Figure 2 (trang 5)<br>- **IEEE**: Caption Figure 2 (trang 4). |
-| **S3** | **Thiếu Random Guessing Baseline**: Độc giả không biết tỷ lệ lỗi $21.2\% - 45.0\%$ tốt hay xấu so với việc đoán mò. | - Bổ sung dòng **Random Guessing Baseline** vào Bảng 6 (Table 6): Với 4 phương án trắc nghiệm cân bằng, mức đoán ngẫu nhiên có tỷ lệ lỗi là $75.0\%$ (độ chính xác $25.0\%$). Chứng minh LLM có năng lực nhận thức cơ bản nhưng suy giảm nghiêm trọng khi gặp đột biến tinh vi. | - **Springer**: Table 6 (trang 9)<br>- **IEEE**: Table VI (trang 7). |
-| **S4** | **Category S (Toy Byte Decoder) có tỷ lệ lỗi bất thường ($56\% - 62\%$)**: Không cải thiện qua các tier. | - Bổ sung mục thảo luận chuyên sâu về **Template Memorization Bias**: Mô hình có xu hướng học vẹt các cấu trúc giải mã chuỗi chuẩn trong tập dữ liệu tiền huấn luyện, dẫn đến việc bỏ qua các biến đổi offset cục bộ trong mã nhị phân. | - **Springer**: Section 5 (Discussion)<br>- **IEEE**: Section V (Discussion). |
-| **S5** | **Chuẩn hóa thuật ngữ "Security-critical"**: Các hàm thử nghiệm là mock function trong môi trường sandbox, không gọi Win32 API thật. | - Rà soát và chuẩn hóa thuật ngữ: Thay bằng *"security-flavored decision logic / functions"* hoặc giải thích rõ đây là mô phỏng logic quyết định an ninh cục bộ, tránh gây ngộ nhận cho reviewer. | - Toàn bộ bản thảo (Springer & IEEE). |
-| **S6** | **Tách bạch đóng góp và giới hạn nghiên cứu (Limitations)**: Trình bày trung thực các hạn chế về công cụ (chỉ dùng Ghidra headless) và cỡ mẫu. | - Cập nhật mục Threats to Validity & Limitations: Nêu rõ giới hạn về decompiler đơn lẻ, cỡ mẫu $N=80$, và đề xuất các hướng mở rộng (Ghidra vs IDA Pro, LLM lớn hơn qua API) trong Future Work. | - **Springer**: Section 6 (Threats)<br>- **IEEE**: Section V (Threats). |
-
----
-
-## III. DANH MỤC CÁC TẬP TIN NỘP LẠI VÀ CẬP NHẬT TRÊN GOOGLE DRIVE
-
-Để Thầy thuận tiện trong việc thẩm định và kiểm tra nhanh chóng, nhóm xin cung cấp cấu trúc các file cập nhật tương ứng trên Google Drive như sau:
-
-```
-📁 GOOGLE DRIVE THƯ MỤC NỘP BÀI (NHÓM 7 - IA2007)
-│
-├── 📄 00_G7_GIAI_TRINH_TIEP_THU_GOP_Y_THAY_DINH.pdf   <-- [QUAN TRỌNG NHẤT: Báo cáo giải trình 1-1 này]
-├── 📄 BAO_CAO_NGHIEM_THU_HUONG_DAN_THAY_DINH.md       <-- [Cập nhật số liệu 160 CT3 mới & Gh0stRAT]
-├── 📄 URL_Github.txt                                  <-- [Link Commit 75973cb trên nhánh dev/main]
-│
-├── 📄 Springer_SCHR_Bench_Paper_10_14_Pages.pdf       <-- [PDF Bài báo Springer 14 trang đã hoàn thiện]
-├── 📦 Springer_SCHR_Bench_Paper_10_14_Pages.zip       <-- [Mã nguồn Overleaf Springer mới nhất]
-├── 📄 IEEE_SCHR_Bench_Paper_8_10_Pages.pdf            <-- [PDF Bài báo IEEE 10 trang đã hoàn thiện]
-├── 📦 IEEE_SCHR_Bench_Paper_8_10_Pages.zip            <-- [Mã nguồn Overleaf IEEE mới nhất]
-│
-├── 📄 README.md & reproduce.sh                        <-- [Hướng dẫn tái lập thực nghiệm chuẩn]
-├── 📄 MANIFEST.txt & manifest.json                    <-- [Danh mục 80 binaries & 160 test assertions]
-│
-├── 📁 dataset/                                        <-- [Gold Set MCQ & Dữ liệu Gh0stRAT PE32]
-└── 📁 results/                                        <-- [File benchmark_raw_logs.json 160 run CT3 mới]
-```
-
----
-
-## IV. HƯỚNG DẪN 3 PHÚT ĐỂ THẦY DINH KIỂM TRA NHANH KẾT QUẢ
-
-1. **Kiểm tra Bảng số liệu CT3 sạch (Không còn rò rỉ prompt)**:
-   - Thầy xem **Table 3** và **Table 5** trong file PDF Springer (trang 8–9).
-   - Số liệu LLaMA-3.1 CT3 đã cập nhật thành **$37.5\%$**, Qwen-2.5-Coder CT3 thành **$23.8\%$**.
-   - Kiểm định McNemar trong Table 5 hiển thị $b=8, c=7, p=1.0000$ (LLaMA) và $b=5, c=5, p=0.7518$ (Qwen).
-   - Nhật ký suy luận độc lập từng mẫu nằm tại file: `results/benchmark_raw_logs.json`.
-
-2. **Kiểm tra Case Study Mã độc thật Gh0stRAT PE32**:
-   - Thầy xem **Section 7** trong PDF Springer (trang 11–12) hoặc **Section VI** trong PDF IEEE (trang 8).
-   - Mục này phân tích rõ cấu trúc giải mã XOR, so sánh output phân tích tĩnh của Ghidra và ảo giác của LLM khi gặp khóa `0xA5`.
-
-3. **Kiểm tra mã nguồn trên GitHub**:
-   - Nhóm đã đồng bộ toàn bộ lên GitHub tại commit `75973cb` (nhánh `dev` và nhánh `main`).
-   - Thầy có thể mở đường dẫn trong `URL_Github.txt` để kiểm tra toàn bộ lịch sử commit minh bạch.
-
----
-
-**Nhóm 7 xin chân thành cảm ơn sự hướng dẫn tận tâm và những góp ý vô cùng quý báu của Thầy Mai Hoàng Dinh!**
-*Kính chúc Thầy dồi dào sức khỏe và công tác tốt.*
+1. **`SCHR_Bench_V4_Full_Authors_Advisor_Review.pdf`**: Bản PDF đầy đủ tên 5 tác giả & đơn vị công tác (dùng để gửi Thầy đọc duyệt thuận tiện và lưu hồ sơ nghiệm thu học phần `IAM302t`).
+2. **`SCHR_Bench_V4_Anonymous_EAI_RAIDS_2027.pdf`** (cùng bản sao `manuscript.pdf`): Bản PDF ẩn danh tuyệt đối (Double-Blind), đã khóa rỗng PDF Metadata `/Author ()` và kiểm định tự động **0 kết quả** trên toàn bộ 14 từ khóa định danh — sẵn sàng tải lên cổng **EAI Confy+** của hội nghị **EAI RAIDS 2027**.
+3. **`EAI_RAIDS_2027_Anonymous_LaTeX_Source.zip`**: Gói mã nguồn LaTeX chuẩn Springer LNICST (bao gồm `DescriptionTexts.txt` phục vụ yêu cầu EU Accessibility Alt-Text).
+4. **`Cover_Letter_EAI_RAIDS_2027.md`**: Thư ngỏ gửi Ban Chương trình hội nghị EAI RAIDS 2027.
+5. **Kho mã nguồn ẩn danh đã đồng bộ 100% log SHA-256 mới:** `https://anonymous.4open.science/r/SCHR-Bench-Anon-827B`.

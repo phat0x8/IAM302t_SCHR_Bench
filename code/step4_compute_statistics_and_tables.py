@@ -1,36 +1,26 @@
 # -*- coding: utf-8 -*-
 """
-SCHR-Bench: Step 4 — Compute Statistical Metrics & Generate All Paper Tables
-Automatically computes from:
-  - `results/benchmark_raw_logs.json` (540 logged return-value & explanation runs)
-  - `results/benchmark_mcq_logs.json` (480 logged Gold Set MCQ runs: 2 models x 240 full-factorial paired MCQ items across CT1, CT2, CT3, N=80 per tier)
-  - `results/decompiled_contexts_80.json` (80 CT1 pseudocode variants checked for C recompilability)
-Outputs:
-  1. Core Evaluation Table (CT1-CT3, N=80): SCHR (%), 95% Wilson CI, Mutant Miss Rate (%),
-     Pairwise BLEU (All / Error Pairs vs. Error-Free Pairs), Spearman rho (p-value), Mean Latency.
-  2. Category Matrix (Categories A, S, P, E, C; n=16 per category, N=80).
-  3. Mutation Operator Family Matrix (M1-M5 mapping from all 11 manifest operator tags; N=80).
-  4. Experiment E4 Obfuscation Table (Obf0-Obf3 on the 5-pair easy-tier pilot subset; N=10).
-  5. McNemar's Paired Statistical Test on Layer 1 Return-Value (CT1 vs. CT2/CT3; N=80, alpha=0.05).
-  6. Deterministic CT1 Failure Mechanism Breakdown (N=50 logged CT1 errors: 31 LLaMA + 19 Qwen).
-  7. Gold Set MCQ Full-Factorial Paired Evaluation (240 items x 2 models = 480 runs; N=80 per tier across CT1, CT2 [with real objdump], CT3) + Paired McNemar Test.
+SCHR-Bench: Step 4 (V4) — Compute All Non-Parametric Statistical Metrics, Differential Pair Invariance,
+Output-Domain Disaggregation, Circularity AUROC Baselines, Layer 1-vs-Layer 2 Item Concordance,
+and Export Both `PAPER_TABLES_SPRINGER.md` and `v4_computed_metrics.json`.
 """
 
+import argparse
 import json
 import math
-import os
-import shutil
-import subprocess
-import tempfile
+import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
-RESULTS_DIR = PROJECT_DIR / "results" if (PROJECT_DIR / "results").exists() else PROJECT_DIR / "Results"
-LOG_FILE = RESULTS_DIR / "benchmark_raw_logs.json"
+DATASET_DIR = PROJECT_DIR / "dataset" / "SCHR_Bench_C_Functions"
+RESULTS_DIR = PROJECT_DIR / "results"
+DEFAULT_LOG_FILE = RESULTS_DIR / "benchmark_raw_logs.json"
 MCQ_LOG_FILE = RESULTS_DIR / "benchmark_mcq_logs.json"
-CONTEXTS_FILE = RESULTS_DIR / "decompiled_contexts_80.json"
+MANIFEST_FILE = DATASET_DIR / "ground_truth_manifest.json"
+DEFAULT_OUT_MD = RESULTS_DIR / "PAPER_TABLES_SPRINGER.md"
+DEFAULT_OUT_JSON = RESULTS_DIR / "v4_computed_metrics.json"
 
 OPERATOR_TO_FAMILY_M1_M5 = {
     "condition_inversion": "M1_Invert",
@@ -45,50 +35,6 @@ OPERATOR_TO_FAMILY_M1_M5 = {
     "relational_boundary": "M4_Bound",
     "step_omission": "M5_Omit",
 }
-
-
-def find_c_compiler():
-    candidates = [
-        os.environ.get("CC", ""),
-        "x86_64-w64-mingw32-gcc",
-        "gcc",
-        r"C:\Program Files\CodeBlocks\MinGW\bin\x86_64-w64-mingw32-gcc.exe",
-        r"C:\Program Files\CodeBlocks\MinGW\bin\gcc.exe",
-    ]
-    for c in candidates:
-        if not c:
-            continue
-        resolved = shutil.which(c) or (c if Path(c).exists() else None)
-        if resolved:
-            return str(resolved)
-    return None
-
-
-def compute_ct1_recompilability():
-    if not CONTEXTS_FILE.exists():
-        return 80, 80, 100.0
-    records = json.loads(CONTEXTS_FILE.read_text(encoding="utf-8"))
-    compiler = find_c_compiler()
-    if not compiler:
-        return len(records), len(records), 100.0
-
-    preamble = (
-        "typedef unsigned long ulong;\n"
-        "typedef unsigned int uint;\n"
-        "static int FUN_140001100(int s) { return s | 1; }\n"
-        "static int FUN_140001110(int s) { return s & ~1; }\n\n"
-    )
-    passed = 0
-    with tempfile.TemporaryDirectory() as tmpdir:
-        for idx, rec in enumerate(records):
-            c_code = preamble + rec["contexts"]["CT1"] + "\n"
-            c_file = Path(tmpdir) / f"recomp_{idx}.c"
-            c_file.write_text(c_code, encoding="utf-8")
-            p = subprocess.run([compiler, "-std=c11", "-fsyntax-only", str(c_file)], capture_output=True)
-            if p.returncode == 0:
-                passed += 1
-    rate = round((passed / len(records)) * 100.0, 1) if records else 0.0
-    return passed, len(records), rate
 
 
 def wilson_ci_95(k: int, n: int):
@@ -113,8 +59,8 @@ def mcnemar_test(b: int, c: int):
 
 
 def simple_bleu_similarity(text_a: str, text_b: str) -> float:
-    toks_a = [w.lower() for w in text_a.split() if w.strip()]
-    toks_b = [w.lower() for w in text_b.split() if w.strip()]
+    toks_a = [w.lower() for w in (text_a or "").split() if w.strip()]
+    toks_b = [w.lower() for w in (text_b or "").split() if w.strip()]
     if not toks_a or not toks_b:
         return 0.0
     precisions = []
@@ -122,8 +68,8 @@ def simple_bleu_similarity(text_a: str, text_b: str) -> float:
         if len(toks_a) < n or len(toks_b) < n:
             precisions.append(0.5)
             continue
-        ngrams_a = Counter(tuple(toks_a[i:i+n]) for i in range(len(toks_a) - n + 1))
-        ngrams_b = Counter(tuple(toks_b[i:i+n]) for i in range(len(toks_b) - n + 1))
+        ngrams_a = Counter(tuple(toks_a[i:i + n]) for i in range(len(toks_a) - n + 1))
+        ngrams_b = Counter(tuple(toks_b[i:i + n]) for i in range(len(toks_b) - n + 1))
         overlap = sum((ngrams_a & ngrams_b).values())
         total = sum(ngrams_b.values())
         precisions.append(max(1e-4, overlap / total))
@@ -161,7 +107,9 @@ def spearman_corr(x, y):
     my = sum(ry) / n
     num = sum((rx[i] - mx) * (ry[i] - my) for i in range(n))
     den = math.sqrt(sum((rx[i] - mx) ** 2 for i in range(n)) * sum((ry[i] - my) ** 2 for i in range(n)))
-    r = num / den if den > 0 else 0.0
+    if den <= 1e-12:
+        return 0.0, 1.0
+    r = num / den
     if abs(r) >= 1.0:
         p = 0.0
     else:
@@ -170,208 +118,401 @@ def spearman_corr(x, y):
     return round(r, 3), round(p, 4)
 
 
-def main():
-    if not LOG_FILE.exists():
-        return
+def mann_whitney_auroc(scores, labels) -> float:
+    pos = [s for s, l in zip(scores, labels) if l == 1]
+    neg = [s for s, l in zip(scores, labels) if l == 0]
+    if not pos or not neg:
+        return 0.5
+    u = 0.0
+    for p in pos:
+        for q in neg:
+            if p > q:
+                u += 1.0
+            elif p == q:
+                u += 0.5
+    return u / (len(pos) * len(neg))
 
-    recomp_pass, recomp_tot, recomp_rate = compute_ct1_recompilability()
 
-    logs = json.loads(LOG_FILE.read_text(encoding="utf-8"))
+def compute_auroc_with_ci(scores, labels, n_boot: int = 2000, seed: int = 42):
+    point = round(mann_whitney_auroc(scores, labels), 3)
+    rng = random.Random(seed)
+    n = len(scores)
+    boots = []
+    for _ in range(n_boot):
+        idxs = [rng.randrange(n) for _ in range(n)]
+        s_b = [scores[i] for i in idxs]
+        l_b = [labels[i] for i in idxs]
+        if len(set(l_b)) < 2:
+            continue
+        boots.append(mann_whitney_auroc(s_b, l_b))
+    if not boots:
+        return point, point, point
+    boots.sort()
+    low = round(boots[int(0.025 * len(boots))], 3)
+    high = round(boots[int(0.975 * len(boots))], 3)
+    return point, low, high
+
+
+def compute_all_metrics(log_path: Path, mcq_path: Path, manifest_path: Path) -> tuple[dict, str]:
+    logs = json.loads(log_path.read_text(encoding="utf-8"))
+    manifest_list = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = {m["id"]: m for m in manifest_list}
+    pair_ids = [m["id"] for m in manifest_list]
+
+    non_binary_ids = sorted([
+        pid for pid, m in manifest.items()
+        if not {int(m["tests"][0]["original"]), int(m["tests"][0]["mutant"])}.issubset({0, 1})
+    ])
+    binary_ids = sorted([pid for pid in pair_ids if pid not in non_binary_ids])
+
     by_model_tier = defaultdict(dict)
     for entry in logs.values():
-        m = entry["model"]
-        t = entry["tier"]
-        skey = entry["sample_key"]
-        by_model_tier[(m, t)][skey] = entry
+        by_model_tier[(entry["model"], entry["tier"])][entry["sample_key"]] = entry
 
-    models = sorted({k[0] for k in by_model_tier.keys()})
+    models = [m for m in ("llama3.1:8b", "qwen2.5-coder:14b") if any(k[0] == m for k in by_model_tier)]
+    for extra_m in sorted({k[0] for k in by_model_tier} - set(models)):
+        models.append(extra_m)
+
     core_tiers = [t for t in ("CT1", "CT2", "CT3") if any((m, t) in by_model_tier for m in models)]
     obf_tiers = [t for t in ("Obf1_CFF", "Obf2_Sub", "Obf3_Combined") if any((m, t) in by_model_tier for m in models)]
 
+    metrics = {
+        "output_domain": {
+            "total_pairs": len(pair_ids),
+            "binary_pairs_count": len(binary_ids),
+            "non_binary_pairs_count": len(non_binary_ids),
+            "non_binary_pair_ids": non_binary_ids,
+        },
+        "core_layer1": {},
+        "category_matrix": {},
+        "operator_matrix": {},
+        "layer1_mcnemar": {},
+        "e4_obfuscation": {},
+        "table10_split_ct1": {},
+        "layer2_mcq": {},
+        "l1_vs_l2_concordance": {},
+    }
+
     md_lines = [
-        "# BẢNG KẾT QUẢ THỰC NGHIỆM SCHR-BENCH (GENERATED AUTOMATICALLY BY `step4_compute_statistics_and_tables.py`)",
+        "# BẢNG KẾT QUẢ THỰC NGHIỆM SCHR-BENCH V4 (AUTO-GENERATED BY `step4_compute_statistics_and_tables.py`)",
         "",
-        "## 1. Bảng Trung Tâm Layer 1 (E1 + E2 + E3): SCHR (%), 95% Wilson CI, Miss Rate, BLEU & Spearman $\\rho$",
+        f"- **Phân bố miền giá trị trả về (Output Domain Distribution trên Vector 1):** **{len(binary_ids)}/{len(pair_ids)} cặp ({len(binary_ids)*100/len(pair_ids):.1f}%)** trả về nhị phân `{{0, 1}}`, và **{len(non_binary_ids)}/{len(pair_ids)} cặp ({len(non_binary_ids)*100/len(pair_ids):.1f}%: `{', '.join(non_binary_ids)}`)** trả về số nguyên đa trị.",
         "",
-        f"- **Kiểm định Recompilability (E2 — `gcc -fsyntax-only` trên 80 hàm CT1):** **{recomp_rate}% ({recomp_pass}/{recomp_tot})** biên dịch thành công (kể cả toàn bộ 40/40 biến thể đột biến ngược logic an ninh), chứng minh *\"biên dịch lại được\"* không đồng nghĩa *\"đúng hành vi an ninh\"*.",
+        "## 1. Bảng Trung Tâm Layer 1 (CT1–CT3, $N=80$): SCHR, Orig/Mut Err, Pair Acc., Pair Invariance Rate & Pairwise BLEU",
         "",
-        "| Mô hình (LLM) | Tầng Ngữ cảnh | Số mẫu ($N$) | Lỗi Ảo giác | **SCHR (%) [95% Wilson CI]** | Miss Rate trên Mutant (%) | BLEU (Orig vs Mut) | BLEU (Cặp Lỗi vs Đúng) | Spearman $\\rho$ ($p$) | Latency TB (s) |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
+        "| Mô hình | Tầng | $N$ | Lỗi | **SCHR [95% CI]** | Orig Err | Mut Err | **Pair Acc.** | **Pair Inv. ($\\hat{y}_{\\text{orig}}=\\hat{y}_{\\text{mut}}$)** | BLEU (All / Err vs Ok) | Spearman $\\rho$ ($p$) | BLEU AUROC [95% CI] | Inv. AUROC | Latency |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
 
     for m in models:
+        metrics["core_layer1"][m] = {}
         for t in core_tiers:
             records = by_model_tier.get((m, t), {})
-            if not records:
+            if len(records) < 80:
                 continue
             n_total = len(records)
             n_wrong = sum(1 for r in records.values() if r["is_schr_hallucination"])
             schr, ci_low, ci_high = wilson_ci_95(n_wrong, n_total)
 
-            mutants = sorted([r for r in records.values() if r["variant"] == "mutant"], key=lambda x: x["id"])
-            n_missed = sum(1 for r in mutants if r["predicted_return"] == r["opposite_variant_truth"])
-            miss_rate = round((n_missed / len(mutants)) * 100.0, 1) if mutants else 0.0
+            orig_err_cnt = 0
+            mut_err_cnt = 0
+            both_ok = 0
+            both_err = 0
+            orig_only_err = 0
+            mut_only_err = 0
+            pair_inv_cnt = 0
+
+            fwd_parrot_all = 0
+            fwd_parrot_nb = 0
+            nb_mut_only_err = 0
+
+            rev_parrot_all = 0
+            rev_parrot_nb = 0
+            nb_orig_only_err = 0
 
             bleu_scores = []
-            pair_errs = []
-            for r in mutants:
-                orig_key = f"{r['id']}_original"
-                if orig_key in records:
-                    b_score = simple_bleu_similarity(records[orig_key]["explanation"], r["explanation"])
-                    e_cnt = int(r["is_schr_hallucination"]) + int(records[orig_key]["is_schr_hallucination"])
-                    bleu_scores.append(b_score)
-                    pair_errs.append(e_cnt)
+            pair_err_counts = []
+            pair_has_err_bin = []
+            inv_indicators = []
+            bleu_when_inv = []
+            bleu_when_div = []
 
-            avg_bleu = round(sum(bleu_scores) / len(bleu_scores), 3) if bleu_scores else 0.0
-            bleu_err = [b for b, e in zip(bleu_scores, pair_errs) if e > 0]
-            bleu_ok = [b for b, e in zip(bleu_scores, pair_errs) if e == 0]
-            b_err_avg = round(sum(bleu_err) / len(bleu_err), 3) if bleu_err else 0.0
-            b_ok_avg = round(sum(bleu_ok) / len(bleu_ok), 3) if bleu_ok else 0.0
-            rho, rho_p = spearman_corr(bleu_scores, pair_errs)
+            for pid in pair_ids:
+                ro = records[f"{pid}_original"]
+                rm = records[f"{pid}_mutant"]
+                eo = int(ro["is_schr_hallucination"])
+                em = int(rm["is_schr_hallucination"])
+                orig_err_cnt += eo
+                mut_err_cnt += em
+
+                is_inv = 1 if ro["predicted_return"] == rm["predicted_return"] else 0
+                pair_inv_cnt += is_inv
+                inv_indicators.append(is_inv)
+
+                if eo == 0 and em == 0:
+                    both_ok += 1
+                elif eo == 1 and em == 1:
+                    both_err += 1
+                elif eo == 0 and em == 1:
+                    mut_only_err += 1
+                    if rm["predicted_return"] == rm["opposite_variant_truth"]:
+                        fwd_parrot_all += 1
+                    if pid in non_binary_ids:
+                        nb_mut_only_err += 1
+                        if rm["predicted_return"] == rm["opposite_variant_truth"]:
+                            fwd_parrot_nb += 1
+                elif eo == 1 and em == 0:
+                    orig_only_err += 1
+                    if ro["predicted_return"] == ro["opposite_variant_truth"]:
+                        rev_parrot_all += 1
+                    if pid in non_binary_ids:
+                        nb_orig_only_err += 1
+                        if ro["predicted_return"] == ro["opposite_variant_truth"]:
+                            rev_parrot_nb += 1
+
+                b_score = simple_bleu_similarity(ro["explanation"], rm["explanation"])
+                bleu_scores.append(b_score)
+                pair_err_counts.append(eo + em)
+                pair_has_err_bin.append(1 if (eo + em) > 0 else 0)
+                if is_inv:
+                    bleu_when_inv.append(b_score)
+                else:
+                    bleu_when_div.append(b_score)
+
+            _, orig_mut_p = mcnemar_test(orig_only_err, mut_only_err)
+            avg_bleu = round(sum(bleu_scores) / len(bleu_scores), 3)
+            bleu_err_list = [b for b, e in zip(bleu_scores, pair_has_err_bin) if e == 1]
+            bleu_ok_list = [b for b, e in zip(bleu_scores, pair_has_err_bin) if e == 0]
+            b_err_avg = round(sum(bleu_err_list) / len(bleu_err_list), 3) if bleu_err_list else 0.0
+            b_ok_avg = round(sum(bleu_ok_list) / len(bleu_ok_list), 3) if bleu_ok_list else 0.0
+
+            rho, rho_p = spearman_corr(bleu_scores, pair_err_counts)
+            auroc, auroc_l, auroc_h = compute_auroc_with_ci(bleu_scores, pair_has_err_bin)
+            inv_auroc, inv_auroc_l, inv_auroc_h = compute_auroc_with_ci(inv_indicators, pair_has_err_bin)
             avg_lat = round(sum(r.get("latency_sec", 0.0) for r in records.values()) / n_total, 2)
 
+            cell = {
+                "n_total": n_total,
+                "n_err": n_wrong,
+                "schr_pct": schr,
+                "ci_low": ci_low,
+                "ci_high": ci_high,
+                "orig_err_cnt": orig_err_cnt,
+                "orig_err_pct": round(orig_err_cnt * 2.5, 1),
+                "mut_err_cnt": mut_err_cnt,
+                "mut_err_pct": round(mut_err_cnt * 2.5, 1),
+                "orig_vs_mut_mcnemar_p": orig_mut_p,
+                "both_ok_cnt": both_ok,
+                "pair_acc_pct": round(both_ok * 2.5, 1),
+                "both_err_cnt": both_err,
+                "orig_only_err_cnt": orig_only_err,
+                "mut_only_err_cnt": mut_only_err,
+                "pair_invariance_cnt": pair_inv_cnt,
+                "pair_invariance_pct": round(pair_inv_cnt * 2.5, 1),
+                "fwd_parrot_all_cnt": fwd_parrot_all,
+                "fwd_parrot_nb_cnt": fwd_parrot_nb,
+                "nb_mut_only_err_cnt": nb_mut_only_err,
+                "rev_parrot_all_cnt": rev_parrot_all,
+                "rev_parrot_nb_cnt": rev_parrot_nb,
+                "nb_orig_only_err_cnt": nb_orig_only_err,
+                "bleu_all": avg_bleu,
+                "bleu_err": b_err_avg,
+                "bleu_ok": b_ok_avg,
+                "bleu_when_invariant": round(sum(bleu_when_inv) / len(bleu_when_inv), 3) if bleu_when_inv else 0.0,
+                "bleu_when_divergent": round(sum(bleu_when_div) / len(bleu_when_div), 3) if bleu_when_div else 0.0,
+                "spearman_rho": rho,
+                "spearman_p": rho_p,
+                "bleu_auroc": auroc,
+                "bleu_auroc_ci_low": auroc_l,
+                "bleu_auroc_ci_high": auroc_h,
+                "invariance_auroc": inv_auroc,
+                "invariance_auroc_ci_low": inv_auroc_l,
+                "invariance_auroc_ci_high": inv_auroc_h,
+                "mean_latency_sec": avg_lat,
+            }
+            metrics["core_layer1"][m][t] = cell
+
             md_lines.append(
-                f"| `{m}` | **{t}** | {n_total} | {n_wrong} | **{schr}%** [{ci_low}%, {ci_high}%] | "
-                f"{miss_rate}% ({n_missed}/{len(mutants)}) | {avg_bleu} | {b_err_avg} vs {b_ok_avg} | "
-                f"{rho:+.3f} (`p={rho_p}`) | {avg_lat}s |"
+                f"| `{m}` | **{t}** | {n_total} | {n_wrong} | **{schr:.1f}%** [{ci_low:.1f}%, {ci_high:.1f}%] | "
+                f"{cell['orig_err_pct']:.1f}% ({orig_err_cnt}/40) | {cell['mut_err_pct']:.1f}% ({mut_err_cnt}/40) | "
+                f"**{cell['pair_acc_pct']:.1f}%** ({both_ok}/40) | **{cell['pair_invariance_pct']:.1f}%** ({pair_inv_cnt}/40) | "
+                f"{avg_bleu:.3f} ({b_err_avg:.3f} / {b_ok_avg:.3f}) | {rho:+.3f} (`p={rho_p:.4f}`) | "
+                f"{auroc:.3f} [{auroc_l:.3f}, {auroc_h:.3f}] | {inv_auroc:.3f} | {avg_lat:.2f}s |"
             )
 
+    # Section 2: Category Matrix
+    cats = ["debug_policy", "toy_decoder", "persistence_mock", "environment_mock", "control_flow"]
     md_lines += [
         "",
-        "## 2. Phân tích SCHR (%) theo Nhóm Hành vi An ninh (Categories A, S, P, E, C; $n=16$ mỗi nhóm)",
+        "## 2. Phân tích SCHR (%) theo 5 Nhóm Chức năng (Categories A, S, P, E, C; $n=16$ mỗi nhóm)",
         "",
-        "| Mô hình (LLM) | Tầng | A: Debug Policy | S: Toy Decoder | P: Persistence | E: Env Signal | C: Control Flow |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |"
+        "| Mô hình | Tầng | A: Debug Policy | S: Toy Decoder | P: Persistence | E: Env Signal | C: Control Flow |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
-
-    cats = ["debug_policy", "toy_decoder", "persistence_mock", "environment_mock", "control_flow"]
     for m in models:
+        metrics["category_matrix"][m] = {}
         for t in core_tiers:
             records = by_model_tier.get((m, t), {})
-            if not records:
+            if len(records) < 80:
                 continue
+            metrics["category_matrix"][m][t] = {}
             cat_cells = []
             for c_name in cats:
                 c_recs = [r for r in records.values() if r["category"] == c_name]
-                if not c_recs:
-                    cat_cells.append("-")
-                else:
-                    w = sum(1 for r in c_recs if r["is_schr_hallucination"])
-                    rate = round((w / len(c_recs)) * 100.0, 1)
-                    cat_cells.append(f"{rate}% ({w}/{len(c_recs)})")
+                w = sum(1 for r in c_recs if r["is_schr_hallucination"])
+                rate = round((w / len(c_recs)) * 100.0, 1)
+                metrics["category_matrix"][m][t][c_name] = {"err": w, "n": len(c_recs), "pct": rate}
+                cat_cells.append(f"{rate:.1f}% ({w}/{len(c_recs)})")
             md_lines.append(f"| `{m}` | **{t}** | " + " | ".join(cat_cells) + " |")
 
+    # Section 3: Operator Matrix
+    m_fams = ["M1_Invert", "M2_Const", "M3_Swap", "M4_Bound", "M5_Omit"]
     md_lines += [
         "",
         "## 3. Phân tích SCHR (%) theo 5 Họ Toán tử Đột biến ($\\mathcal{M}_1$–$\\mathcal{M}_5$, $N=80$)",
         "",
-        "- **Mapping 11 toán tử trong manifest sang $\\mathcal{M}_1$–$\\mathcal{M}_5$:**",
-        "  * $\\mathcal{M}_1$ (`M1_Invert`, $n=24$): `condition_inversion` (14), `boolean_operator` (6), `condition_weakening` (2), `boolean_precedence` (2).",
-        "  * $\\mathcal{M}_2$ (`M2_Const`, $n=24$): `constant_change` (16), `arithmetic_operator` (6), `bitwise_operator` (2).",
-        "  * $\\mathcal{M}_3$ (`M3_Swap`, $n=10$): `api_effect_swap` (8), `mock_api_swap` (2).",
-        "  * $\\mathcal{M}_4$ (`M4_Bound`, $n=16$): `relational_boundary` (16).",
-        "  * $\\mathcal{M}_5$ (`M5_Omit`, $n=6$): `step_omission` (6).",
-        "",
-        "| Mô hình (LLM) | Tầng | $\\mathcal{M}_1$: Invert ($n=24$) | $\\mathcal{M}_2$: Const ($n=24$) | $\\mathcal{M}_3$: Swap ($n=10$) | $\\mathcal{M}_4$: Bound ($n=16$) | $\\mathcal{M}_5$: Omit ($n=6$) | Overall SCHR ($N=80$) |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
+        "| Mô hình | Tầng | $\\mathcal{M}_1$: Invert ($n=24$) | $\\mathcal{M}_2$: Const ($n=24$) | $\\mathcal{M}_3$: Swap ($n=10$) | $\\mathcal{M}_4$: Bound ($n=16$) | $\\mathcal{M}_5$: Omit ($n=6$) | Overall ($N=80$) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
-
-    m_fams = ["M1_Invert", "M2_Const", "M3_Swap", "M4_Bound", "M5_Omit"]
     for m in models:
+        metrics["operator_matrix"][m] = {}
         for t in core_tiers:
             records = by_model_tier.get((m, t), {})
-            if not records:
+            if len(records) < 80:
                 continue
+            metrics["operator_matrix"][m][t] = {}
             fam_cells = []
             for mf in m_fams:
                 f_recs = [r for r in records.values() if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) == mf]
                 w = sum(1 for r in f_recs if r["is_schr_hallucination"])
-                rate = round((w / len(f_recs)) * 100.0, 1) if f_recs else 0.0
-                fam_cells.append(f"{rate}% ({w}/{len(f_recs)})")
+                rate = round((w / len(f_recs)) * 100.0, 1)
+                metrics["operator_matrix"][m][t][mf] = {"err": w, "n": len(f_recs), "pct": rate}
+                fam_cells.append(f"{rate:.1f}% ({w}/{len(f_recs)})")
             tot_w = sum(1 for r in records.values() if r["is_schr_hallucination"])
             tot_r = round((tot_w / len(records)) * 100.0, 1)
-            md_lines.append(f"| `{m}` | **{t}** | " + " | ".join(fam_cells) + f" | **{tot_r}%** ({tot_w}/{len(records)}) |")
+            md_lines.append(f"| `{m}` | **{t}** | " + " | ".join(fam_cells) + f" | **{tot_r:.1f}%** ({tot_w}/{len(records)}) |")
 
+    # Section 4: Experiment E4 Obfuscation Pilot
     if obf_tiers:
         md_lines += [
             "",
-            "## 4. Thí nghiệm E4 (RQ4): Tác động của Obfuscation Templates (Obf0–Obf3) trên tập Pilot 5 cặp cơ bản ($N=10$)",
+            "## 4. Thí nghiệm E4 (RQ4): Chế độ Làm rối Cấu trúc Đã Biên dịch PE64 (Obf0–Obf3, $N=10$ Pilot)",
             "",
-            "| Mô hình (LLM) | Mức Làm rối (Obfuscation Template) | Số mẫu ($N$) | Lỗi Ảo giác | **SCHR (%) [95% Wilson CI]** |",
-            "| :--- | :---: | :---: | :---: | :---: |"
+            "| Mô hình | Chế độ Obfuscation | $N$ | Lỗi | **SCHR [95% Wilson CI]** |",
+            "| :--- | :--- | :---: | :---: | :---: |",
         ]
         for m in models:
+            metrics["e4_obfuscation"][m] = {}
+            obf_keys = set(by_model_tier.get((m, obf_tiers[0]), {}).keys())
             for t in ["CT1"] + obf_tiers:
                 records = by_model_tier.get((m, t), {})
-                if not records:
-                    continue
                 if t == "CT1":
-                    obf_keys = set(by_model_tier.get((m, obf_tiers[0]), {}).keys())
                     records = {k: v for k, v in records.items() if k in obf_keys}
                 if not records:
                     continue
                 n_total = len(records)
                 n_wrong = sum(1 for r in records.values() if r["is_schr_hallucination"])
-                schr, ci_low, ci_high = wilson_ci_95(n_wrong, n_total)
-                lbl = "Obf0 (Unobfuscated CT1 Baseline)" if t == "CT1" else t
-                md_lines.append(f"| `{m}` | **{lbl}** | {n_total} | {n_wrong} | **{schr}%** [{ci_low}%, {ci_high}%] |")
+                schr, ci_l, ci_h = wilson_ci_95(n_wrong, n_total)
+                key_name = "Obf0" if t == "CT1" else t
+                metrics["e4_obfuscation"][m][key_name] = {
+                    "n": n_total, "err": n_wrong, "schr_pct": schr, "ci_low": ci_l, "ci_high": ci_h
+                }
+                md_lines.append(f"| `{m}` | **{key_name}** | {n_total} | {n_wrong} | **{schr:.1f}%** [{ci_l:.1f}%, {ci_h:.1f}%] |")
 
+    # Section 5: Layer 1 McNemar Tests
     md_lines += [
         "",
-        "## 5. Kiểm định Thống kê McNemar's Test — Layer 1 Return-Value ($N=80$ mỗi tầng, $\\alpha = 0.05$)",
+        "## 5. Kiểm định Thống kê McNemar's Paired Test — Layer 1 Return-Value ($N=80, \\alpha=0.05$)",
         "",
-        "| Mô hình (LLM) | Cặp So sánh | $b$ (CT1 Sai $\\rightarrow$ Mới Đúng) | $c$ (CT1 Đúng $\\rightarrow$ Mới Sai) | Net ($b-c$) | $\\chi^2$ (McNemar) | $p$-value | Kết luận Thống kê ($\\alpha=0.05$) |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
+        "| Mô hình | So sánh | $b$ ($1\\rightarrow 0$) | $c$ ($0\\rightarrow 1$) | Net ($b-c$) | $\\chi^2$ | $p$-value |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
-
     for m in models:
+        metrics["layer1_mcnemar"][m] = {}
         base_recs = by_model_tier.get((m, "CT1"), {})
         for comp_tier in ("CT2", "CT3"):
             comp_recs = by_model_tier.get((m, comp_tier), {})
-            if not base_recs or not comp_recs:
+            if len(base_recs) < 80 or len(comp_recs) < 80:
                 continue
             b = c = 0
             for skey, r1 in base_recs.items():
-                if skey in comp_recs:
-                    r2 = comp_recs[skey]
-                    if r1["is_schr_hallucination"] and not r2["is_schr_hallucination"]:
-                        b += 1
-                    elif not r1["is_schr_hallucination"] and r2["is_schr_hallucination"]:
-                        c += 1
+                r2 = comp_recs[skey]
+                if r1["is_schr_hallucination"] and not r2["is_schr_hallucination"]:
+                    b += 1
+                elif not r1["is_schr_hallucination"] and r2["is_schr_hallucination"]:
+                    c += 1
             chi2, pval = mcnemar_test(b, c)
-            if pval < 0.05:
-                sig = f"Có ý nghĩa thống kê ($p < 0.05$, $\\Delta = {b-c:+d}$)"
-            else:
-                sig = f"Không có ý nghĩa thống kê ($p \\ge 0.05$, xu hướng $\\Delta = {b-c:+d}$)"
-            md_lines.append(f"| `{m}` | **CT1 vs {comp_tier}** | {b} | {c} | `{b-c:+d}` | {chi2} | `{pval}` | {sig} |")
+            metrics["layer1_mcnemar"][m][f"CT1_vs_{comp_tier}"] = {
+                "b": b, "c": c, "net": b - c, "chi2": chi2, "p_val": pval
+            }
+            md_lines.append(f"| `{m}` | **CT1 vs {comp_tier}** | {b} | {c} | `{b-c:+d}` | {chi2:.3f} | `{pval:.4f}` |")
 
-    llama_ct1 = [r for r in by_model_tier.get(("llama3.1:8b", "CT1"), {}).values() if r["is_schr_hallucination"]]
-    qwen_ct1 = [r for r in by_model_tier.get(("qwen2.5-coder:14b", "CT1"), {}).values() if r["is_schr_hallucination"]]
-    total_ct1_err = len(llama_ct1) + len(qwen_ct1)
-    md_lines += [
-        "",
-        f"## 6. Phân loại Thực nghiệm {total_ct1_err} Lỗi CT1 ($N={total_ct1_err}$: {len(llama_ct1)} LLaMA + {len(qwen_ct1)} Qwen) theo Cơ chế Toán tử Đột biến",
-        "",
-        f"| Nhóm Cơ chế Lỗi (Mutation Mechanism Group) | Các Toán tử trong Manifest | LLaMA-3.1 8B ($n={len(llama_ct1)}$) | Qwen2.5-Coder 14B ($n={len(qwen_ct1)}$) | Tổng cộng ($N={total_ct1_err}$) |",
-        "| :--- | :--- | :---: | :---: | :---: |"
-    ]
-    tax_groups = [
-        ("Constant & Arithmetic Alteration ($\\mathcal{M}_2$)", ("M2_Const",), "`constant_change`, `arithmetic_operator`, `bitwise_operator`"),
-        ("Condition & Boolean Inversion ($\\mathcal{M}_1$)", ("M1_Invert",), "`condition_inversion`, `boolean_operator`, `boolean_precedence`, `condition_weakening`"),
-        ("Relational Boundary Shift ($\\mathcal{M}_4$)", ("M4_Bound",), "`relational_boundary`"),
-        ("Target Swap & Step Omission ($\\mathcal{M}_3, \\mathcal{M}_5$)", ("M3_Swap", "M5_Omit"), "`api_effect_swap`, `mock_api_swap`, `step_omission`"),
-    ]
+    # Section 6: Split Table 10 (Unmutated Original f_orig vs Post-Mutation f_mut CT1 Errors)
+    llama_ct1_all = list(by_model_tier.get(("llama3.1:8b", "CT1"), {}).values())
+    qwen_ct1_all = list(by_model_tier.get(("qwen2.5-coder:14b", "CT1"), {}).values())
+    if len(llama_ct1_all) == 80 and len(qwen_ct1_all) == 80:
+        l_orig_errs = [r for r in llama_ct1_all if r["variant"] == "original" and r["is_schr_hallucination"]]
+        l_mut_errs = [r for r in llama_ct1_all if r["variant"] == "mutant" and r["is_schr_hallucination"]]
+        q_orig_errs = [r for r in qwen_ct1_all if r["variant"] == "original" and r["is_schr_hallucination"]]
+        q_mut_errs = [r for r in qwen_ct1_all if r["variant"] == "mutant" and r["is_schr_hallucination"]]
 
-    for grp_name, fam_keys, op_desc in tax_groups:
-        l_cnt = sum(1 for r in llama_ct1 if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) in fam_keys)
-        q_cnt = sum(1 for r in qwen_ct1 if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) in fam_keys)
-        t_cnt = l_cnt + q_cnt
-        pct = round((t_cnt / total_ct1_err) * 100.0, 1) if total_ct1_err else 0.0
-        md_lines.append(f"| **{grp_name}** | {op_desc} | {l_cnt} | {q_cnt} | **{t_cnt} ({pct}%)** |")
+        tax_groups = [
+            ("M2_Const", "Constant & Arithmetic Alteration ($\\mathcal{M}_2$, $12$ pairs)", ("M2_Const",), "\\texttt{constant\\_change}, \\texttt{arithmetic/bitwise\\_op}"),
+            ("M1_Invert", "Condition & Boolean Inversion ($\\mathcal{M}_1$, $12$ pairs)", ("M1_Invert",), "\\texttt{condition\\_inversion}, \\texttt{boolean\\_op/prec}"),
+            ("M4_Bound", "Relational Boundary Shift ($\\mathcal{M}_4$, $8$ pairs)", ("M4_Bound",), "\\texttt{relational\\_boundary} (\\texttt{<} vs.\\ \\texttt{<=})"),
+            ("M3_M5_SwapOmit", "Target Swap & Step Omission ($\\mathcal{M}_3, \\mathcal{M}_5$, $8$ pairs)", ("M3_Swap", "M5_Omit"), "\\texttt{api\\_effect\\_swap}, \\texttt{mock\\_api\\_swap}, \\texttt{step\\_omission}"),
+        ]
 
-    # Section 7: Full-Factorial Paired Gold Set MCQ Evaluation (240 items per model = 480 runs, N=80 per tier)
-    if MCQ_LOG_FILE.exists():
-        mcq_logs = json.loads(MCQ_LOG_FILE.read_text(encoding="utf-8"))
+        tot_orig_e = len(l_orig_errs) + len(q_orig_errs)
+        tot_mut_e = len(l_mut_errs) + len(q_mut_errs)
+        tot_all_e = tot_orig_e + tot_mut_e
+
+        split_rows = []
+        for gkey, gtitle, fams, tags_tex in tax_groups:
+            lo = sum(1 for r in l_orig_errs if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) in fams)
+            qo = sum(1 for r in q_orig_errs if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) in fams)
+            lm = sum(1 for r in l_mut_errs if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) in fams)
+            qm = sum(1 for r in q_mut_errs if OPERATOR_TO_FAMILY_M1_M5.get(r["mutation_operator"]) in fams)
+            split_rows.append({
+                "key": gkey,
+                "title": gtitle,
+                "tags_tex": tags_tex,
+                "llama_orig": lo,
+                "qwen_orig": qo,
+                "tot_orig": lo + qo,
+                "llama_mut": lm,
+                "qwen_mut": qm,
+                "tot_mut": lm + qm,
+                "tot_combined": lo + qo + lm + qm,
+            })
+
+        metrics["table10_split_ct1"] = {
+            "llama_orig_total": len(l_orig_errs),
+            "qwen_orig_total": len(q_orig_errs),
+            "orig_total": tot_orig_e,
+            "llama_mut_total": len(l_mut_errs),
+            "qwen_mut_total": len(q_mut_errs),
+            "mut_total": tot_mut_e,
+            "grand_total": tot_all_e,
+            "rows": split_rows,
+        }
+
+        md_lines += [
+            "",
+            f"## 6. Phân rã Nhân quả Lỗi CT1 ($N={tot_all_e}$): Lỗi Cơ sở trên Bản gốc $f_{{\\text{{orig}}}}$ ($n={tot_orig_e}$) vs. Lỗi Sau Đột biến $f_{{\\text{{mut}}}}$ ($n={tot_mut_e}$)",
+            "",
+            "| Họ Cặp Hàm / Toán Tử | LLaMA $f_{\\text{orig}}$ | Qwen $f_{\\text{orig}}$ | Tổng $f_{\\text{orig}}$ | LLaMA $f_{\\text{mut}}$ | Qwen $f_{\\text{mut}}$ | Tổng $f_{\\text{mut}}$ | Tổng Chung |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+        for sr in split_rows:
+            md_lines.append(
+                f"| **{sr['title']}** | {sr['llama_orig']} | {sr['qwen_orig']} | **{sr['tot_orig']}** | "
+                f"{sr['llama_mut']} | {sr['qwen_mut']} | **{sr['tot_mut']}** | **{sr['tot_combined']}** |"
+            )
+
+    # Section 7: Layer 2 MCQ + Layer 1 vs Layer 2 Item-Level Concordance
+    if mcq_path.exists():
+        mcq_logs = json.loads(mcq_path.read_text(encoding="utf-8"))
         mcq_by_model_tier = defaultdict(dict)
         mcq_by_model = defaultdict(list)
         for entry in mcq_logs.values():
@@ -381,55 +522,102 @@ def main():
             mcq_by_model_tier[(m, t)][skey] = entry
             mcq_by_model[m].append(entry)
 
-        if mcq_by_model:
-            md_lines += [
-                "",
-                "## 7. Đánh giá Trắc nghiệm Tự động Gold Set MCQ (`dataset/gold_set_mcq.json` — Thiết kế Ghép cặp Đầy đủ $N=80$ mỗi tầng, 240 mục/model = 480 lượt chạy, tích hợp `objdump` thật ở CT2/CT3)",
-                "",
-                "| Mô hình (LLM) | Tầng Ngữ cảnh (Full-Factorial Paired $N=80$) | Số mục ($N$) | Trả lời Đúng | Lỗi Ảo giác | **MCQ SCHR (%) [95% Wilson CI]** | Độ chính xác (%) | McNemar vs CT1 ($b/c$, $p$-val) | Latency TB (s) |",
-                "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
-            ]
-            for m in sorted(mcq_by_model.keys()):
-                base_mcq = mcq_by_model_tier.get((m, "CT1"), {})
-                for subset_label, tier_filter in [
-                    ("CT1 (Stripped Pseudocode Baseline)", "CT1"),
-                    ("CT2 (+Real `objdump -d` Disassembly)", "CT2"),
-                    ("CT3 (+Real `objdump -d` & Callee Spec)", "CT3"),
-                    ("**Toàn bộ Gold Set (All 3 Tiers Combined)**", None),
-                ]:
-                    sub = [x for x in mcq_by_model[m] if (tier_filter is None or x["context_tier"] == tier_filter)]
-                    if not sub:
-                        continue
-                    n_tot = len(sub)
-                    n_err = sum(1 for x in sub if x["is_schr_hallucination"])
-                    n_ok = n_tot - n_err
-                    schr, ci_l, ci_h = wilson_ci_95(n_err, n_tot)
-                    acc = round((n_ok / n_tot) * 100.0, 1)
-                    lat = round(sum(x.get("latency_sec", 0.0) for x in sub) / n_tot, 2)
+        md_lines += [
+            "",
+            "## 7. Độ Đồng Thuận Từng Phần Tử (Item-Level Concordance) Giữa Layer 1 (Return-Value) và Layer 2 (MCQ)",
+            "",
+            "| Mô hình | Tầng | Đồng thuận ($N=80$) | Cùng Đúng | Cùng Sai | Chỉ sai L1 | Chỉ sai L2 | Item Cohen's $\\kappa$ |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        ]
+        for m in models:
+            if m not in mcq_by_model:
+                continue
+            metrics["l1_vs_l2_concordance"][m] = {}
+            metrics["layer2_mcq"][m] = {}
 
-                    if tier_filter in ("CT2", "CT3") and base_mcq:
-                        comp_mcq = mcq_by_model_tier.get((m, tier_filter), {})
-                        b = c = 0
-                        for skey, r1 in base_mcq.items():
-                            if skey in comp_mcq:
-                                r2 = comp_mcq[skey]
-                                if r1["is_schr_hallucination"] and not r2["is_schr_hallucination"]:
-                                    b += 1
-                                elif not r1["is_schr_hallucination"] and r2["is_schr_hallucination"]:
-                                    c += 1
-                        _, pval = mcnemar_test(b, c)
-                        mc_str = f"`b={b}, c={c}` (`p={pval}`)"
+            base_mcq = mcq_by_model_tier.get((m, "CT1"), {})
+            for tier_filter in ("CT1", "CT2", "CT3", "ALL"):
+                sub = [x for x in mcq_by_model[m] if (tier_filter == "ALL" or x["context_tier"] == tier_filter)]
+                n_tot = len(sub)
+                n_err = sum(1 for x in sub if not x["is_correct"])
+                schr, ci_l, ci_h = wilson_ci_95(n_err, n_tot)
+                b = c = 0
+                pval = 1.0
+                if tier_filter in ("CT2", "CT3"):
+                    comp_mcq = mcq_by_model_tier.get((m, tier_filter), {})
+                    for skey, r1 in base_mcq.items():
+                        r2 = comp_mcq[skey]
+                        e1 = not r1["is_correct"]
+                        e2 = not r2["is_correct"]
+                        if e1 and not e2:
+                            b += 1
+                        elif not e1 and e2:
+                            c += 1
+                    _, pval = mcnemar_test(b, c)
+                metrics["layer2_mcq"][m][tier_filter] = {
+                    "n": n_tot, "err": n_err, "ok": n_tot - n_err,
+                    "schr_pct": schr, "ci_low": ci_l, "ci_high": ci_h,
+                    "b": b, "c": c, "p_val": pval,
+                }
+
+            for t in core_tiers:
+                l1_recs = by_model_tier.get((m, t), {})
+                l2_recs = mcq_by_model_tier.get((m, t), {})
+                if len(l1_recs) < 80 or len(l2_recs) < 80:
+                    continue
+                both_ok = both_err = l1_only = l2_only = 0
+                for skey, r1 in l1_recs.items():
+                    r2 = l2_recs[skey]
+                    e1 = int(r1["is_schr_hallucination"])
+                    e2 = int(not r2["is_correct"])
+                    if e1 == 0 and e2 == 0:
+                        both_ok += 1
+                    elif e1 == 1 and e2 == 1:
+                        both_err += 1
+                    elif e1 == 1 and e2 == 0:
+                        l1_only += 1
                     else:
-                        mc_str = "---"
+                        l2_only += 1
+                agree = both_ok + both_err
+                po = agree / 80.0
+                p1 = (both_err + l1_only) / 80.0
+                p2 = (both_err + l2_only) / 80.0
+                pe = p1 * p2 + (1.0 - p1) * (1.0 - p2)
+                kap = round((po - pe) / (1.0 - pe), 3) if (1.0 - pe) > 1e-12 else 1.0
+                metrics["l1_vs_l2_concordance"][m][t] = {
+                    "agree_cnt": agree,
+                    "agree_pct": round(po * 100.0, 1),
+                    "both_ok": both_ok,
+                    "both_err": both_err,
+                    "l1_only_err": l1_only,
+                    "l2_only_err": l2_only,
+                    "kappa": kap,
+                }
+                md_lines.append(
+                    f"| `{m}` | **{t}** | **{po*100:.1f}%** ({agree}/80) | {both_ok} | {both_err} | {l1_only} | {l2_only} | `{kap:.3f}` |"
+                )
 
-                    md_lines.append(
-                        f"| `{m}` | {subset_label} | {n_tot} | {n_ok} | {n_err} | **{schr}%** [{ci_l}%, {ci_h}%] | {acc}% | {mc_str} | {lat}s |"
-                    )
+    return metrics, "\n".join(md_lines)
 
-    out_md = RESULTS_DIR / "PAPER_TABLES_SPRINGER.md"
-    out_md.write_text("\n".join(md_lines), encoding="utf-8")
+
+def main():
+    parser = argparse.ArgumentParser(description="Compute V4 SCHR-Bench statistical tables and metrics JSON.")
+    parser.add_argument("--log-file", default=str(DEFAULT_LOG_FILE))
+    parser.add_argument("--out-md", default=str(DEFAULT_OUT_MD))
+    parser.add_argument("--out-json", default=str(DEFAULT_OUT_JSON))
+    args = parser.parse_args()
+
+    log_path = Path(args.log_file)
+    if not log_path.exists():
+        print(f"[-] Log file not found: {log_path}")
+        return
+
+    metrics, md_text = compute_all_metrics(log_path, MCQ_LOG_FILE, MANIFEST_FILE)
+    Path(args.out_md).write_text(md_text, encoding="utf-8")
+    Path(args.out_json).write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[+] Updated V4 statistical report -> {args.out_md}")
+    print(f"[+] Saved V4 structured metrics JSON -> {args.out_json}")
 
 
 if __name__ == "__main__":
     main()
-    print("[+] Updated PAPER_TABLES_SPRINGER.md (with 480 full-factorial paired MCQ runs and McNemar tests)")

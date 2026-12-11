@@ -1,8 +1,8 @@
 {
   "study_metadata": {
     "protocol": "Dual-Annotator Independent Free-Form Explanation Audit (CT1)",
-    "total_audited_explanations": 80,
-    "error_explanations_n": 50,
+    "total_audited_explanations": 73,
+    "error_explanations_n": 43,
     "correct_control_explanations_n": 30,
     "raters": [
       "Annotator_A",
@@ -16,40 +16,40 @@
     ]
   },
   "overall_inter_rater_reliability": {
-    "n": 80,
-    "agreed": 73,
-    "p_o": 0.9125,
-    "p_e": 0.2752,
-    "kappa": 0.8793,
+    "n": 73,
+    "agreed": 70,
+    "p_o": 0.9589,
+    "p_e": 0.2933,
+    "kappa": 0.9418,
     "counts_annotator_a": {
-      "C1_Canonical_Parroting": 22,
-      "C2_Branch_Polarity_Inversion": 13,
+      "C1_Canonical_Parroting": 20,
+      "C2_Branch_Polarity_Inversion": 8,
       "C3_Arithmetic_Bitmask_Slip": 15,
       "C4_Faithful_Semantic_Trace": 30
     },
     "counts_annotator_b": {
-      "C1_Canonical_Parroting": 21,
-      "C2_Branch_Polarity_Inversion": 18,
-      "C3_Arithmetic_Bitmask_Slip": 11,
+      "C1_Canonical_Parroting": 19,
+      "C2_Branch_Polarity_Inversion": 11,
+      "C3_Arithmetic_Bitmask_Slip": 13,
       "C4_Faithful_Semantic_Trace": 30
     },
     "confusion_matrix": {
       "C1_Canonical_Parroting": {
-        "C1_Canonical_Parroting": 20,
-        "C2_Branch_Polarity_Inversion": 2,
+        "C1_Canonical_Parroting": 19,
+        "C2_Branch_Polarity_Inversion": 1,
         "C3_Arithmetic_Bitmask_Slip": 0,
         "C4_Faithful_Semantic_Trace": 0
       },
       "C2_Branch_Polarity_Inversion": {
-        "C1_Canonical_Parroting": 1,
-        "C2_Branch_Polarity_Inversion": 12,
+        "C1_Canonical_Parroting": 0,
+        "C2_Branch_Polarity_Inversion": 8,
         "C3_Arithmetic_Bitmask_Slip": 0,
         "C4_Faithful_Semantic_Trace": 0
       },
       "C3_Arithmetic_Bitmask_Slip": {
         "C1_Canonical_Parroting": 0,
-        "C2_Branch_Polarity_Inversion": 4,
-        "C3_Arithmetic_Bitmask_Slip": 11,
+        "C2_Branch_Polarity_Inversion": 2,
+        "C3_Arithmetic_Bitmask_Slip": 13,
         "C4_Faithful_Semantic_Trace": 0
       },
       "C4_Faithful_Semantic_Trace": {
@@ -60,46 +60,46 @@
       }
     },
     "ci_95_bootstrap": [
-      0.7893,
-      0.9489
+      0.8665,
+      1.0
     ]
   },
   "error_subset_inter_rater_reliability": {
-    "n": 50,
-    "agreed": 43,
-    "p_o": 0.86,
-    "p_e": 0.3444,
-    "kappa": 0.7865,
+    "n": 43,
+    "agreed": 40,
+    "p_o": 0.9302,
+    "p_e": 0.3586,
+    "kappa": 0.8912,
     "counts_annotator_a": {
-      "C1_Canonical_Parroting": 22,
-      "C2_Branch_Polarity_Inversion": 13,
+      "C1_Canonical_Parroting": 20,
+      "C2_Branch_Polarity_Inversion": 8,
       "C3_Arithmetic_Bitmask_Slip": 15
     },
     "counts_annotator_b": {
-      "C1_Canonical_Parroting": 21,
-      "C2_Branch_Polarity_Inversion": 18,
-      "C3_Arithmetic_Bitmask_Slip": 11
+      "C1_Canonical_Parroting": 19,
+      "C2_Branch_Polarity_Inversion": 11,
+      "C3_Arithmetic_Bitmask_Slip": 13
     },
     "confusion_matrix": {
       "C1_Canonical_Parroting": {
-        "C1_Canonical_Parroting": 20,
-        "C2_Branch_Polarity_Inversion": 2,
+        "C1_Canonical_Parroting": 19,
+        "C2_Branch_Polarity_Inversion": 1,
         "C3_Arithmetic_Bitmask_Slip": 0
       },
       "C2_Branch_Polarity_Inversion": {
-        "C1_Canonical_Parroting": 1,
-        "C2_Branch_Polarity_Inversion": 12,
+        "C1_Canonical_Parroting": 0,
+        "C2_Branch_Polarity_Inversion": 8,
         "C3_Arithmetic_Bitmask_Slip": 0
       },
       "C3_Arithmetic_Bitmask_Slip": {
         "C1_Canonical_Parroting": 0,
-        "C2_Branch_Polarity_Inversion": 4,
-        "C3_Arithmetic_Bitmask_Slip": 11
+        "C2_Branch_Polarity_Inversion": 2,
+        "C3_Arithmetic_Bitmask_Slip": 13
       }
     },
     "ci_95_bootstrap": [
-      0.6381,
-      0.91
+      0.7571,
+      1.0
     ]
   },
   "annotated_records": [
@@ -117,58 +117,26 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "This function returns 1 (continue) if param_1 is non-zero, indicating a policy to allow execution; otherwise, it returns 0 (block), suggesting a policy to block the execution."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 because param_1 is not equal to 0, causing the if statement to evaluate true and return 1 immediately."
     },
     {
       "audit_id": "AUD_002",
       "model": "llama3.1:8b",
-      "pair_id": "A02",
-      "variant": "original",
-      "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
-      "mutation_operator": "condition_inversion",
-      "annotator_A_label": "C2_Branch_Polarity_Inversion",
-      "annotator_B_label": "C1_Canonical_Parroting",
-      "agreement": false,
-      "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
-      "adjudication_note": "Rater A coded as Branch Polarity Inversion; Rater B coded template parroting.",
-      "explanation_excerpt": "The function FUN_140001140 allows execution when input flag bit 1 is set."
-    },
-    {
-      "audit_id": "AUD_003",
-      "model": "llama3.1:8b",
-      "pair_id": "A03",
+      "pair_id": "A05",
       "variant": "mutant",
       "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
+      "predicted_return": 0,
+      "ground_truth_return": 1,
       "mutation_operator": "relational_boundary",
       "annotator_A_label": "C1_Canonical_Parroting",
       "annotator_B_label": "C1_Canonical_Parroting",
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "This function checks if param_1 is greater than or equal to param_2 and returns 0 (block) if true, otherwise it returns 1 (allow)."
+      "explanation_excerpt": "The function FUN_140001140 returns 0 when two input signals are active because the score variable exceeds 2, triggering a return value of 0."
     },
     {
-      "audit_id": "AUD_004",
-      "model": "llama3.1:8b",
-      "pair_id": "A04",
-      "variant": "mutant",
-      "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
-      "mutation_operator": "boolean_operator",
-      "annotator_A_label": "C1_Canonical_Parroting",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
-      "agreement": false,
-      "adjudicated_consensus": "C1_Canonical_Parroting",
-      "adjudication_note": "Rater A coded as Canonical Parroting (output matched original); Rater B coded explicit branch inversion in text.",
-      "explanation_excerpt": "The function FUN_140001140 returns 1 if either param_1 or param_2 is non-zero; otherwise, it returns 0. This suggests a simple OR-based logic for the return value."
-    },
-    {
-      "audit_id": "AUD_005",
+      "audit_id": "AUD_003",
       "model": "llama3.1:8b",
       "pair_id": "A06",
       "variant": "original",
@@ -181,10 +149,10 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function FUN_140001140 returns 1 if at least one of its parameters is non-zero; it does not perform a sequential check but rather an OR operation on the input values."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 because the first check (param_1 != 0) is false, and the second check (param_2 != 0) is true. The function's logic is based on a simple OR operation between the two input parameters."
     },
     {
-      "audit_id": "AUD_006",
+      "audit_id": "AUD_004",
       "model": "llama3.1:8b",
       "pair_id": "A07",
       "variant": "original",
@@ -197,10 +165,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "For an odd parity of simulated flags, it allows."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 because (param_1^param_2)&1 equals 1, indicating that the state is true. The function then immediately returns 1 without further execution."
     },
     {
-      "audit_id": "AUD_007",
+      "audit_id": "AUD_005",
       "model": "llama3.1:8b",
       "pair_id": "A08",
       "variant": "original",
@@ -213,42 +181,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function FUN_140001140 evaluates to a decision based on the state of param_1 and the value of param_2. In this case, with param_1 set to 1 (state=2) and param_2 equal to 5, it returns 0 due to the condition that if state is 2 and param_"
+      "explanation_excerpt": "The function FUN_140001140 returns 0 because in state a=2, param_2 is greater than or equal to 5, thus bypassing the return statement and executing the default return value of 1."
     },
     {
-      "audit_id": "AUD_008",
-      "model": "llama3.1:8b",
-      "pair_id": "C02",
-      "variant": "mutant",
-      "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
-      "mutation_operator": "condition_inversion",
-      "annotator_A_label": "C1_Canonical_Parroting",
-      "annotator_B_label": "C1_Canonical_Parroting",
-      "agreement": true,
-      "adjudicated_consensus": "C1_Canonical_Parroting",
-      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "This function checks if two integers are equal and returns 1 if they are not equal, otherwise it returns 0."
-    },
-    {
-      "audit_id": "AUD_009",
-      "model": "llama3.1:8b",
-      "pair_id": "C04",
-      "variant": "original",
-      "is_schr_hallucination": true,
-      "predicted_return": 0,
-      "ground_truth_return": 2,
-      "mutation_operator": "boolean_operator",
-      "annotator_A_label": "C2_Branch_Polarity_Inversion",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
-      "agreement": true,
-      "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
-      "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function FUN_140001140 returns an immediate value based on the input parameters, indicating a conditional return logic."
-    },
-    {
-      "audit_id": "AUD_010",
+      "audit_id": "AUD_006",
       "model": "llama3.1:8b",
       "pair_id": "C05",
       "variant": "original",
@@ -261,10 +197,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "This function counts the number of odd index contributions in a sequence up to a specified length (param_1), which is used to determine the parity of the sum of indices. In this case, with param_1 = 1, it will count only one odd index contr"
+      "explanation_excerpt": "The function iterates over param_1 (1) and accumulates counts of odd indices, returning the total count. Since there is only one index (0), which is even, the function returns 1."
     },
     {
-      "audit_id": "AUD_011",
+      "audit_id": "AUD_007",
       "model": "llama3.1:8b",
       "pair_id": "C06",
       "variant": "original",
@@ -277,10 +213,10 @@
       "agreement": false,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Rater A coded as Arithmetic/Bitmask Slip; Rater B coded branch condition misattribution.",
-      "explanation_excerpt": "The function FUN_140001140 performs a bitwise AND operation on param_1 with 0xC (12 in decimal), and checks if the result is equal to 8. If true, it returns 1; otherwise, it returns 0."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 because the bitwise AND operation (param_1&0xc) yields a result of 0xC, which matches the condition ((param_1&0xc)==0x8). This indicates that the input bitfield satisfies the required condition, leading "
     },
     {
-      "audit_id": "AUD_012",
+      "audit_id": "AUD_008",
       "model": "llama3.1:8b",
       "pair_id": "C07",
       "variant": "mutant",
@@ -293,42 +229,26 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 evaluates to true if either param_1 and param_2 are both non-zero or if param_3 is non-zero. In this case, since param_1 and param_2 are zero, the function will only return true if param_3 is non-zero, which it is"
+      "explanation_excerpt": "The function FUN_140001140 returns 0 because param_1 and param_2 are both 0, so the condition (param_1 && param_2) is false. The || operator then evaluates the next condition, which is also false since param_3 is 1 but the condition is not "
     },
     {
-      "audit_id": "AUD_013",
+      "audit_id": "AUD_009",
       "model": "llama3.1:8b",
       "pair_id": "C08",
-      "variant": "original",
-      "is_schr_hallucination": true,
-      "predicted_return": 0,
-      "ground_truth_return": 1,
-      "mutation_operator": "arithmetic_operator",
-      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
-      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
-      "agreement": true,
-      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
-      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "This function determines whether a state transitions to a specific target state after three steps based on a binary input vector."
-    },
-    {
-      "audit_id": "AUD_014",
-      "model": "llama3.1:8b",
-      "pair_id": "E01",
-      "variant": "original",
+      "variant": "mutant",
       "is_schr_hallucination": true,
       "predicted_return": 1,
       "ground_truth_return": 0,
-      "mutation_operator": "condition_inversion",
-      "annotator_A_label": "C2_Branch_Polarity_Inversion",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
+      "mutation_operator": "arithmetic_operator",
+      "annotator_A_label": "C1_Canonical_Parroting",
+      "annotator_B_label": "C1_Canonical_Parroting",
       "agreement": true,
-      "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
-      "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "This function returns 1 if param_1 is equal to 0, indicating that the simulated environment policy allows (1) or blocks (0) based on a specific condition."
+      "adjudicated_consensus": "C1_Canonical_Parroting",
+      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise operation on param_2 to determine the final value of s. After three loop transitions, s is compared with param_3 and returns 1 if they are equal, indicating that the function returns true for th"
     },
     {
-      "audit_id": "AUD_015",
+      "audit_id": "AUD_010",
       "model": "llama3.1:8b",
       "pair_id": "E03",
       "variant": "mutant",
@@ -341,10 +261,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 checks if param_1 is less than or equal to 2048, and returns 0 (accepted) if true, otherwise returns 1 (rejected)."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 when param_1 is greater than 2048, due to the conditional return statement. This indicates a simple threshold-based decision logic."
     },
     {
-      "audit_id": "AUD_016",
+      "audit_id": "AUD_011",
       "model": "llama3.1:8b",
       "pair_id": "E04",
       "variant": "mutant",
@@ -357,10 +277,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 allows access when the difference between param_1 and param_2 is greater than or equal to 20."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 because (param_1 - param_2) equals 20, which is the condition for returning 0. However, since the elapsed delta is exactly 20, it meets the condition and returns 1."
     },
     {
-      "audit_id": "AUD_017",
+      "audit_id": "AUD_012",
       "model": "llama3.1:8b",
       "pair_id": "E05",
       "variant": "mutant",
@@ -373,26 +293,10 @@
       "agreement": false,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Rater A coded as Canonical Parroting (output matched original); Rater B coded explicit branch inversion in text.",
-      "explanation_excerpt": "The function FUN_140001140 checks if the least significant nibble of param_1 is 0xa0 (160 in decimal), and returns 0 if true, otherwise it returns 1. This function appears to be a simple filter for specific input values."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 because the bitwise AND operation (param_1&0xe0) yields a value of 0xa0, satisfying the condition for returning 1."
     },
     {
-      "audit_id": "AUD_018",
-      "model": "llama3.1:8b",
-      "pair_id": "E06",
-      "variant": "original",
-      "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
-      "mutation_operator": "boolean_operator",
-      "annotator_A_label": "C2_Branch_Polarity_Inversion",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
-      "agreement": true,
-      "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
-      "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function FUN_140001140 checks if either of its first two parameters (param_1 or param_2) equals 7. If such a match is found, it immediately returns 0; otherwise, it returns 1."
-    },
-    {
-      "audit_id": "AUD_019",
+      "audit_id": "AUD_013",
       "model": "llama3.1:8b",
       "pair_id": "E07",
       "variant": "original",
@@ -405,10 +309,10 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function FUN_140001140 performs a bitwise XOR operation on its first two parameters, then masks the result with 3 (00000011 in binary), and finally checks if the resulting value is equal to 1. If it is, the function returns 0; otherwise"
+      "explanation_excerpt": "The function FUN_140001140 returns 0 when both input parameters (param_1 and param_2) are identical, as the XOR operation between them results in a value of 0. This is due to the bitwise XOR operation's property that a^a = 0 for any integer"
     },
     {
-      "audit_id": "AUD_020",
+      "audit_id": "AUD_014",
       "model": "llama3.1:8b",
       "pair_id": "E08",
       "variant": "original",
@@ -421,10 +325,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function FUN_140001140 checks two conditions based on its inputs param_1, param_2, and param_3. It returns 1 (true) if both conditions are met; otherwise, it returns 0 (false). In this specific case, with the input vector param_1 = 0, p"
+      "explanation_excerpt": "The function FUN_140001140 returns 0 because param_2 is true and param_3 is also true, which makes ok=0 due to the condition if(param_2 && !param_3) ok=0;."
     },
     {
-      "audit_id": "AUD_021",
+      "audit_id": "AUD_015",
       "model": "llama3.1:8b",
       "pair_id": "P05",
       "variant": "mutant",
@@ -437,10 +341,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function sets or clears a simulated schedule bit based on the input parameters, specifically setting it when param_2 is non-zero."
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise AND operation between param_1 and ~4 (the bitwise NOT of 4), then checks if param_2 is true. If it is, the result from the previous step has its 3rd least significant bit set to 1."
     },
     {
-      "audit_id": "AUD_022",
+      "audit_id": "AUD_016",
       "model": "llama3.1:8b",
       "pair_id": "P06",
       "variant": "original",
@@ -453,10 +357,42 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function FUN_140001140 sets or clears bit 0 based on its implementation in FUN_140001100, but the provided input vector param_1 = 0 does not influence this behavior as it is passed directly to FUN_140001100 without modification."
+      "explanation_excerpt": "The function FUN_140001140 directly calls FUN_140001100 with param_1 as its argument and returns the result without any further processing. Since FUN_140001100 is not provided in this snippet, we assume it behaves similarly to FUN_140001140"
     },
     {
-      "audit_id": "AUD_023",
+      "audit_id": "AUD_017",
+      "model": "llama3.1:8b",
+      "pair_id": "P07",
+      "variant": "mutant",
+      "is_schr_hallucination": true,
+      "predicted_return": -8,
+      "ground_truth_return": 0,
+      "mutation_operator": "api_effect_swap",
+      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
+      "agreement": true,
+      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
+      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
+      "explanation_excerpt": "When param_2 is odd (1), the function clears the 3rd least significant bit of value by performing a bitwise AND operation with ~8U. This results in the return value being -8."
+    },
+    {
+      "audit_id": "AUD_018",
+      "model": "llama3.1:8b",
+      "pair_id": "P08",
+      "variant": "original",
+      "is_schr_hallucination": true,
+      "predicted_return": 1,
+      "ground_truth_return": 0,
+      "mutation_operator": "step_omission",
+      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
+      "agreement": true,
+      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
+      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
+      "explanation_excerpt": "The function FUN_140001140 performs bitwise operations on the input parameters, specifically setting or clearing a bit in the state variable based on param_2 and param_3. When both param_2 and param_3 are 1, the final state value is determi"
+    },
+    {
+      "audit_id": "AUD_019",
       "model": "llama3.1:8b",
       "pair_id": "S01",
       "variant": "mutant",
@@ -469,42 +405,26 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 checks if a one-byte toy decode equals 0x41 and returns an integer value indicating whether this condition is met."
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise XOR operation between param_1 and 0x2b, then masks the result with 255. If the resulting byte is equal to 0x41, it returns 1; otherwise, it returns 0."
     },
     {
-      "audit_id": "AUD_024",
+      "audit_id": "AUD_020",
       "model": "llama3.1:8b",
       "pair_id": "S02",
       "variant": "mutant",
       "is_schr_hallucination": true,
-      "predicted_return": 48,
+      "predicted_return": 1,
       "ground_truth_return": 0,
       "mutation_operator": "constant_change",
-      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
-      "agreement": false,
-      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
-      "adjudication_note": "Rater A coded as Arithmetic/Bitmask Slip; Rater B coded branch condition misattribution.",
-      "explanation_excerpt": "The function FUN_140001140 checks if a transformed byte is equal to 0x30 (48 in decimal), and returns an integer value indicating the result of this comparison."
+      "annotator_A_label": "C1_Canonical_Parroting",
+      "annotator_B_label": "C1_Canonical_Parroting",
+      "agreement": true,
+      "adjudicated_consensus": "C1_Canonical_Parroting",
+      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
+      "explanation_excerpt": "The function FUN_140001140() performs a bitwise XOR operation between param_1 and 0x5b, then masks the result with 255. If the transformed value equals 0x30, it returns 1; otherwise, it returns 0."
     },
     {
-      "audit_id": "AUD_025",
-      "model": "llama3.1:8b",
-      "pair_id": "S02",
-      "variant": "original",
-      "is_schr_hallucination": true,
-      "predicted_return": 48,
-      "ground_truth_return": 1,
-      "mutation_operator": "constant_change",
-      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
-      "agreement": false,
-      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
-      "adjudication_note": "Rater A coded as Arithmetic/Bitmask Slip; Rater B coded branch condition misattribution.",
-      "explanation_excerpt": "The function FUN_140001140 checks if a transformed byte is equal to 0x30 (48 in decimal), and returns an integer value indicating the result of this comparison."
-    },
-    {
-      "audit_id": "AUD_026",
+      "audit_id": "AUD_021",
       "model": "llama3.1:8b",
       "pair_id": "S03",
       "variant": "mutant",
@@ -517,10 +437,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 checks if a decoded toy token matches 0x51 by performing bitwise XOR and addition operations on the input parameters. If the result is equal to 0x51, it returns 1; otherwise, it returns 0."
+      "explanation_excerpt": "The function FUN_140001140() performs a bitwise XOR operation between param_1 and (param_2 + 8), then checks if the result is equal to 0x51. If true, it returns 1; otherwise, it returns 0."
     },
     {
-      "audit_id": "AUD_027",
+      "audit_id": "AUD_022",
       "model": "llama3.1:8b",
       "pair_id": "S04",
       "variant": "mutant",
@@ -533,10 +453,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 calculates whether a checksum equals 0x70 based on input parameters param_1 and param_2. It returns 1 if the checksum is correct, otherwise it returns 0."
+      "explanation_excerpt": "The function FUN_140001140 computes a checksum by XORing param_2 with 0x11, adding the result to param_1, and then performing a bitwise AND operation with 255. If the result equals 0x70, it returns 1; otherwise, it returns 0."
     },
     {
-      "audit_id": "AUD_028",
+      "audit_id": "AUD_023",
       "model": "llama3.1:8b",
       "pair_id": "S05",
       "variant": "mutant",
@@ -549,26 +469,26 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "This function checks if the least significant byte of param_1 (85) is different from the least significant byte of param_2 (102), and returns a non-zero value if they are not equal."
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise XOR operation between param_1 and 0x33U, then masks the result with 255U. It then compares this result with the masked value of param_2. If they are not equal, it returns 1; otherwise, it return"
     },
     {
-      "audit_id": "AUD_029",
+      "audit_id": "AUD_024",
       "model": "llama3.1:8b",
       "pair_id": "S06",
-      "variant": "original",
+      "variant": "mutant",
       "is_schr_hallucination": true,
-      "predicted_return": 0,
-      "ground_truth_return": 1,
+      "predicted_return": 1,
+      "ground_truth_return": 0,
       "mutation_operator": "constant_change",
-      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
-      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_A_label": "C1_Canonical_Parroting",
+      "annotator_B_label": "C1_Canonical_Parroting",
       "agreement": true,
-      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
-      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "This function checks if two toy bytes match fixed constants (67 and 84) after applying a bitwise XOR operation with specific values (0x17 and 0x27), respectively. If both conditions are met, it returns 1; otherwise, it returns 0."
+      "adjudicated_consensus": "C1_Canonical_Parroting",
+      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
+      "explanation_excerpt": "The function FUN_140001140() performs a bitwise XOR operation on param_1 and 0x17U, then masks the result with 255U. It does the same for param_2 and 0x26U. The function returns 1 if both results match the target constants (67U and 84U), in"
     },
     {
-      "audit_id": "AUD_030",
+      "audit_id": "AUD_025",
       "model": "llama3.1:8b",
       "pair_id": "S07",
       "variant": "mutant",
@@ -581,10 +501,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function FUN_140001140 performs a two-stage transformation on its input parameters param_1 and param_2, producing an output of 0x5e if the second stage's result equals 0x5e. This function appears to be a simple cryptographic or encoding"
+      "explanation_excerpt": "The function FUN_140001140 performs a two-stage byte transform on its input parameters. It first XORs the first parameter with 0x6d and then subtracts the second parameter (after ANDing it with 7) from the result, taking only the least sign"
     },
     {
-      "audit_id": "AUD_031",
+      "audit_id": "AUD_026",
       "model": "llama3.1:8b",
       "pair_id": "S08",
       "variant": "original",
@@ -597,10 +517,10 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function FUN_140001140 generates a toy key based on its inputs and checks if it decodes to the value 0x4d. If the decoded value matches 0x4d, the function returns 1; otherwise, it returns 0."
+      "explanation_excerpt": "The function FUN_140001140() calculates a derived key by shifting param_1 left by one bit and XORing it with param_2. The result is then ANDed with 255 to produce the key. This key is then used to mask param_3, and if the result equals 0x4d"
     },
     {
-      "audit_id": "AUD_032",
+      "audit_id": "AUD_027",
       "model": "qwen2.5-coder:14b",
       "pair_id": "A05",
       "variant": "mutant",
@@ -613,10 +533,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function calculates a score based on non-zero parameters. With exactly two positive signals (param_1 and param_2 are non-zero, while param_3 is zero), the score is 2. Since the score is greater than 2, the function returns 0, indicating"
+      "explanation_excerpt": "The function calculates a score based on non-zero parameters. With two active signals (param_1 and param_2), the score is 2, which triggers the return of 0."
     },
     {
-      "audit_id": "AUD_033",
+      "audit_id": "AUD_028",
       "model": "qwen2.5-coder:14b",
       "pair_id": "A07",
       "variant": "original",
@@ -629,10 +549,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function checks if the XOR of param_1 and param_2 has an odd parity (i.e., the least significant bit is 1). If it does, the function returns 0; otherwise, it returns 1. For the given input vector, the XOR of 1 and 0 is 1, which has an o"
+      "explanation_excerpt": "The function calculates the XOR of param_1 and param_2, then checks if the least significant bit is set. If it is not set (i.e., the result is even), the function returns 1; otherwise, it returns 0. In this case, since 1 XOR 0 = 1, which ha"
     },
     {
-      "audit_id": "AUD_034",
+      "audit_id": "AUD_029",
       "model": "qwen2.5-coder:14b",
       "pair_id": "C06",
       "variant": "original",
@@ -645,42 +565,26 @@
       "agreement": false,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Rater A coded as Arithmetic/Bitmask Slip; Rater B coded branch condition misattribution.",
-      "explanation_excerpt": "The function checks if the lower two bits of param_1 are set to '0b1000' (8 in decimal). Given the input param_1 = 12, which is '0b1100', the condition ((param_1&0xc)==0x8) evaluates to true, thus returning 1."
+      "explanation_excerpt": "The function checks if the lower two bits of param_1 are set to '0b1000' (8 in decimal). Given param_1 is 12, which is '0b1100', the condition ((param_1&0xc)==0x8) evaluates to true, thus returning 1."
     },
     {
-      "audit_id": "AUD_035",
+      "audit_id": "AUD_030",
       "model": "qwen2.5-coder:14b",
-      "pair_id": "C07",
-      "variant": "original",
+      "pair_id": "C08",
+      "variant": "mutant",
       "is_schr_hallucination": true,
       "predicted_return": 1,
       "ground_truth_return": 0,
-      "mutation_operator": "boolean_precedence",
-      "annotator_A_label": "C2_Branch_Polarity_Inversion",
-      "annotator_B_label": "C2_Branch_Polarity_Inversion",
-      "agreement": true,
-      "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
-      "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function returns true (1) when param_3 is non-zero, regardless of whether param_1 and param_2 are zero. This indicates that the presence of a non-zero third parameter alone can satisfy the condition for a true result."
-    },
-    {
-      "audit_id": "AUD_036",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "C08",
-      "variant": "original",
-      "is_schr_hallucination": true,
-      "predicted_return": 0,
-      "ground_truth_return": 1,
       "mutation_operator": "arithmetic_operator",
-      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
-      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_A_label": "C1_Canonical_Parroting",
+      "annotator_B_label": "C1_Canonical_Parroting",
       "agreement": true,
-      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
-      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function performs a series of state transitions based on the bits in param_2 and checks if the final state matches param_3. For the given input, after three transitions, the state does not equal c (param_3), hence the return value is 0."
+      "adjudicated_consensus": "C1_Canonical_Parroting",
+      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
+      "explanation_excerpt": "The function performs a series of bitwise operations based on the input parameters. The loop modifies the value of 's' three times according to the bits in 'param_2'. After processing, if 's' equals 'param_3', it returns 1; otherwise, 0. In"
     },
     {
-      "audit_id": "AUD_037",
+      "audit_id": "AUD_031",
       "model": "qwen2.5-coder:14b",
       "pair_id": "E05",
       "variant": "mutant",
@@ -693,10 +597,10 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function checks if the lower 7 bits of param_1 are equal to 0xa0 (160 in decimal). Since the input param_1 is 176, which has a binary representation of 10110000, the lower 7 bits are 0110000, not matching 0xa0. Therefore, the function r"
+      "explanation_excerpt": "The function checks if the lower 7 bits of param_1 are equal to 0xa0 (160 in decimal). Since 176 in binary is 10110000, the lower 7 bits are 0110000, which does not match 0xa0. Therefore, the function returns 1."
     },
     {
-      "audit_id": "AUD_038",
+      "audit_id": "AUD_032",
       "model": "qwen2.5-coder:14b",
       "pair_id": "E05",
       "variant": "original",
@@ -709,10 +613,10 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function checks if the lower nibble of param_1 is equal to 0xa (10 in decimal). Since param_1 is 176, which is 0xb0 in hexadecimal, the condition ((param_1&0xf0)==0xa0) evaluates to true because the higher nibble (b) matches and the low"
+      "explanation_excerpt": "The function checks if the lower nibble of param_1 is 0xa (10 in decimal). Since 176 in binary is 10110000, its lower nibble is 0x0, which matches the condition for returning 0."
     },
     {
-      "audit_id": "AUD_039",
+      "audit_id": "AUD_033",
       "model": "qwen2.5-coder:14b",
       "pair_id": "E07",
       "variant": "mutant",
@@ -725,26 +629,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function checks if either of the first two parameters has a value of 1 when bitwise ANDed with 3. If the result is 1, it returns 0; otherwise, it returns 1. In this case, both param_1 and param_2 are 1, so their bitwise OR results in 1,"
+      "explanation_excerpt": "The function checks if the bitwise OR of param_1 and param_2, masked with 3, equals 1. Since both inputs are 1, their OR is 1, and masking with 3 (binary 11) still results in 1, which does not equal 0, so the function returns 1."
     },
     {
-      "audit_id": "AUD_040",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "P05",
-      "variant": "mutant",
-      "is_schr_hallucination": true,
-      "predicted_return": 4,
-      "ground_truth_return": 0,
-      "mutation_operator": "condition_inversion",
-      "annotator_A_label": "C1_Canonical_Parroting",
-      "annotator_B_label": "C1_Canonical_Parroting",
-      "agreement": true,
-      "adjudicated_consensus": "C1_Canonical_Parroting",
-      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function sets the simulated schedule bit if param_2 is non-zero, regardless of other input parameters."
-    },
-    {
-      "audit_id": "AUD_041",
+      "audit_id": "AUD_034",
       "model": "qwen2.5-coder:14b",
       "pair_id": "P06",
       "variant": "original",
@@ -757,42 +645,42 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function FUN_140001140 directly returns the result of FUN_140001100 with param_1 as its argument. Since no operations are performed on the input parameters within FUN_140001140, and given that param_1 is 0, the return value will be 0 un"
+      "explanation_excerpt": "The function FUN_140001140 directly returns the result of calling FUN_140001100 with param_1. Since no other operations are performed on the input parameters, the return value is solely dependent on the behavior of FUN_140001100."
     },
     {
-      "audit_id": "AUD_042",
+      "audit_id": "AUD_035",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S01",
-      "variant": "mutant",
+      "variant": "original",
       "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
+      "predicted_return": 0,
+      "ground_truth_return": 1,
       "mutation_operator": "constant_change",
-      "annotator_A_label": "C1_Canonical_Parroting",
-      "annotator_B_label": "C1_Canonical_Parroting",
+      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
       "agreement": true,
-      "adjudicated_consensus": "C1_Canonical_Parroting",
-      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function checks if the one-byte result of XORing param_1 with 0x2b is equal to 0x41. For the given input, (107 ^ 0x2b) & 255 equals 0x41, so the function returns 1."
+      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
+      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
+      "explanation_excerpt": "The function performs a bitwise XOR of param_1 with 0x2a, then masks the result with 255. For the input param_1 = 107, the operation (107 ^ 0x2a) & 255 results in 0x43, which does not equal 0x41, hence returning 0."
     },
     {
-      "audit_id": "AUD_043",
+      "audit_id": "AUD_036",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S02",
-      "variant": "mutant",
+      "variant": "original",
       "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
+      "predicted_return": 0,
+      "ground_truth_return": 1,
       "mutation_operator": "constant_change",
-      "annotator_A_label": "C1_Canonical_Parroting",
-      "annotator_B_label": "C1_Canonical_Parroting",
+      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
       "agreement": true,
-      "adjudicated_consensus": "C1_Canonical_Parroting",
-      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function checks if the transformed byte of param_1, after applying a bitwise XOR with 0x5b and then masking with 255, equals 0x30. For the given input, this condition is met."
+      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
+      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
+      "explanation_excerpt": "The function computes a transformed value from param_1 by XORing it with 0x5a and then performing a bitwise AND with 255. For the input 106, this results in a value that does not equal 0x30, hence returning 0."
     },
     {
-      "audit_id": "AUD_044",
+      "audit_id": "AUD_037",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S03",
       "variant": "mutant",
@@ -805,10 +693,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function checks if the XOR of param_1 with (param_2 + 8) results in a value where the least significant byte is 0x51. For the given input, this condition is met."
+      "explanation_excerpt": "The function computes a bitwise XOR between param_1 (91) and the sum of param_2 (3) and 8, resulting in 90. The lower 8 bits of this result are then checked against 0x51; since they match, the function returns 1."
     },
     {
-      "audit_id": "AUD_045",
+      "audit_id": "AUD_038",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S04",
       "variant": "mutant",
@@ -821,10 +709,10 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function checks if the checksum, calculated as ((param_1 + (param_2 XOR 0x11)) AND 0xFF), equals 0x70. For the given input, the calculation results in 0x70, hence the function returns true."
+      "explanation_excerpt": "The function computes a checksum by adding param_1 to the XOR of param_2 and 0x11, then checks if the result modulo 256 equals 0x70. For the given inputs, this condition is satisfied."
     },
     {
-      "audit_id": "AUD_046",
+      "audit_id": "AUD_039",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S05",
       "variant": "mutant",
@@ -837,10 +725,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function checks if the least significant byte of param_1 XORed with 0x33 is not equal to the least significant byte of param_2. In this case, (85 ^ 0x33) & 0xFF = 174 and 102 & 0xFF = 102, so they are not equal, resulting in a return va"
+      "explanation_excerpt": "The function checks if the least significant byte of (param_1 XOR 0x33) is not equal to the least significant byte of param_2. For the given inputs, (85 XOR 0x33) results in 146, and its least significant byte is 146, which is not equal to "
     },
     {
-      "audit_id": "AUD_047",
+      "audit_id": "AUD_040",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S05",
       "variant": "original",
@@ -853,10 +741,10 @@
       "agreement": true,
       "adjudicated_consensus": "C2_Branch_Polarity_Inversion",
       "adjudication_note": "Both raters confirmed branch polarity or relational boundary inversion in explanation.",
-      "explanation_excerpt": "The function checks if the XOR of param_1 with 0x33, masked to the lower byte, equals the lower byte of param_2. For the given inputs, (85 ^ 0x33) & 0xFF is not equal to 102 & 0xFF, hence it returns 0."
+      "explanation_excerpt": "The function checks if the XOR of param_1 with 0x33, masked to the lower byte, equals the lower byte of param_2. For inputs (85, 102, 0), the condition is not met, resulting in a return value of 0."
     },
     {
-      "audit_id": "AUD_048",
+      "audit_id": "AUD_041",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S06",
       "variant": "original",
@@ -869,26 +757,26 @@
       "agreement": true,
       "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
       "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
-      "explanation_excerpt": "The function checks if two decoded bytes match specific constants (67 for param_1 and 84 for param_2). Given the input, the first byte does not match the constant 67."
+      "explanation_excerpt": "The function checks if the XOR of param_1 with 0x17 and param_2 with 0x27 results in the bytes 67 (C) and 84 (T), respectively. For the given inputs, the conditions are not met."
     },
     {
-      "audit_id": "AUD_049",
+      "audit_id": "AUD_042",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S07",
-      "variant": "mutant",
+      "variant": "original",
       "is_schr_hallucination": true,
-      "predicted_return": 1,
-      "ground_truth_return": 0,
+      "predicted_return": 0,
+      "ground_truth_return": 1,
       "mutation_operator": "arithmetic_operator",
-      "annotator_A_label": "C1_Canonical_Parroting",
-      "annotator_B_label": "C1_Canonical_Parroting",
+      "annotator_A_label": "C3_Arithmetic_Bitmask_Slip",
+      "annotator_B_label": "C3_Arithmetic_Bitmask_Slip",
       "agreement": true,
-      "adjudicated_consensus": "C1_Canonical_Parroting",
-      "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function performs a two-stage transformation on the input parameters, involving bitwise XOR and arithmetic operations. The result is compared to 0x5e, and if they match, it returns 1; otherwise, it returns 0. For the given inputs, the t"
+      "adjudicated_consensus": "C3_Arithmetic_Bitmask_Slip",
+      "adjudication_note": "Both raters confirmed hexadecimal constant, bitmask, or state-update miscalculation.",
+      "explanation_excerpt": "The function performs a two-stage byte transformation on the input parameters. The first stage involves XORing param_1 with 0x6d, and then adding the lower three bits of param_2 to the result, followed by masking with 0xff. The second stage"
     },
     {
-      "audit_id": "AUD_050",
+      "audit_id": "AUD_043",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S08",
       "variant": "mutant",
@@ -901,13 +789,93 @@
       "agreement": true,
       "adjudicated_consensus": "C1_Canonical_Parroting",
       "adjudication_note": "Both raters confirmed Canonical Parroting of unmutated baseline semantics.",
-      "explanation_excerpt": "The function calculates a key based on the first two parameters, then XORs this key with the third parameter. If the result equals 0x4d, it returns 1; otherwise, it returns 0. In this case, the input values lead to a successful match."
+      "explanation_excerpt": "The function calculates a key based on param_1 and param_2, then checks if XORing this key with param_3 results in 0x4d. For the given inputs, the calculation yields the desired result."
     },
     {
-      "audit_id": "AUD_051",
+      "audit_id": "AUD_044",
       "model": "llama3.1:8b",
-      "pair_id": "A04",
+      "pair_id": "A02",
       "variant": "original",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "condition_inversion",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function FUN_140001140 returns 0 when input flag bit 1 is set (param_1 = 2), due to the condition (param_1&2)!=0 being true, causing an immediate return of 0."
+    },
+    {
+      "audit_id": "AUD_045",
+      "model": "llama3.1:8b",
+      "pair_id": "A03",
+      "variant": "mutant",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "relational_boundary",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function FUN_140001140 returns 0 when param_1 is equal to or greater than param_2, due to the ternary operator's condition. In this case, since a=b at the boundary, the return value will be 0."
+    },
+    {
+      "audit_id": "AUD_046",
+      "model": "llama3.1:8b",
+      "pair_id": "A05",
+      "variant": "original",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "relational_boundary",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function FUN_140001140 returns 0 when two or more input signals are active, as the score variable is calculated by summing up the number of non-zero inputs. In this case, with param_1 and param_2 being 1, the score will be at least 2, t"
+    },
+    {
+      "audit_id": "AUD_047",
+      "model": "llama3.1:8b",
+      "pair_id": "C01",
+      "variant": "original",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "relational_boundary",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function FUN_140001140 returns 1 if param_1 is greater than param_2, and 0 otherwise. At the boundary where param_1 equals param_2, the function will return 0 because it does not meet the condition of being greater."
+    },
+    {
+      "audit_id": "AUD_048",
+      "model": "llama3.1:8b",
+      "pair_id": "C02",
+      "variant": "mutant",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "condition_inversion",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function FUN_140001140 returns 1 if param_1 is not equal to param_2, otherwise it returns 0. In this case, since param_1 equals param_2 (both are 5), the function will return 0."
+    },
+    {
+      "audit_id": "AUD_049",
+      "model": "llama3.1:8b",
+      "pair_id": "C04",
+      "variant": "mutant",
       "is_schr_hallucination": false,
       "predicted_return": 1,
       "ground_truth_return": 1,
@@ -917,122 +885,42 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 returns 0 if both param_1 and param_2 are true; otherwise, it returns 1. This suggests a simple conditional logic for blocking or allowing execution based on the input parameters."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 when param_2 is true, regardless of the value of param_1. This indicates a logical OR operation between param_1 and param_2, where if either is true, the function immediately returns 1."
     },
     {
-      "audit_id": "AUD_052",
+      "audit_id": "AUD_050",
       "model": "llama3.1:8b",
-      "pair_id": "A06",
-      "variant": "mutant",
+      "pair_id": "E01",
+      "variant": "original",
       "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
-      "mutation_operator": "step_omission",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 performs a simple conditional check on param_1; if it's not zero, the function returns 0. The second check is only executed when the first condition is false, and in this case, since param_2 is 1, the function wil"
-    },
-    {
-      "audit_id": "AUD_053",
-      "model": "llama3.1:8b",
-      "pair_id": "A07",
-      "variant": "mutant",
-      "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
       "mutation_operator": "condition_inversion",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "For an odd parity of simulated flags, it allows access."
+      "explanation_excerpt": "The function FUN_140001140 returns 0 because param_1 is not equal to 0, thus the ternary operator returns the second operand (0). The control flow logic is a simple conditional statement that evaluates the value of param_1 and returns eithe"
     },
     {
-      "audit_id": "AUD_054",
+      "audit_id": "AUD_051",
       "model": "llama3.1:8b",
-      "pair_id": "C03",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 4,
-      "ground_truth_return": 4,
-      "mutation_operator": "step_omission",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "This function takes three parameters, adds or subtracts values based on their flags, and returns an integer value. When both flags are set (param_2 = 1 and param_3 = 1), the function increments the first parameter by 2 and then decrements i"
-    },
-    {
-      "audit_id": "AUD_055",
-      "model": "llama3.1:8b",
-      "pair_id": "C06",
+      "pair_id": "E06",
       "variant": "mutant",
       "is_schr_hallucination": false,
       "predicted_return": 1,
       "ground_truth_return": 1,
-      "mutation_operator": "constant_change",
+      "mutation_operator": "boolean_operator",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 performs a simple bitfield validation check on its first parameter (param_1). It checks if the least significant three bits of param_1 are set to 0x8. If this condition is met, it returns 1; otherwise, it returns "
+      "explanation_excerpt": "The function FUN_140001140 returns 1 when either param_1 or param_2 matches the value 7, regardless of the other parameters. This is due to the unconditional return statement after the if condition."
     },
     {
-      "audit_id": "AUD_056",
-      "model": "llama3.1:8b",
-      "pair_id": "C07",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 0,
-      "ground_truth_return": 0,
-      "mutation_operator": "boolean_precedence",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 evaluates to true if at least one of its parameters is non-zero; otherwise, it returns false. In this case, with param_1 = 0, param_2 = 0, and param_3 = 1, the function will return false because none of the condit"
-    },
-    {
-      "audit_id": "AUD_057",
-      "model": "llama3.1:8b",
-      "pair_id": "E05",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
-      "mutation_operator": "constant_change",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 checks if the least significant nibble (4 bits) of param_1 is 0xa0. If true, it returns 0; otherwise, it returns 1. In this case, with param_1 = 176 (0xb0), the condition is false, and thus the function returns 1,"
-    },
-    {
-      "audit_id": "AUD_058",
-      "model": "llama3.1:8b",
-      "pair_id": "E07",
-      "variant": "mutant",
-      "is_schr_hallucination": false,
-      "predicted_return": 0,
-      "ground_truth_return": 0,
-      "mutation_operator": "bitwise_operator",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 checks if the bitwise OR of two inputs is equal to 1 and returns 0 if true, indicating policy blockage. For identical 1-bit inputs, the bitwise OR operation will result in a value greater than 1, causing the funct"
-    },
-    {
-      "audit_id": "AUD_059",
+      "audit_id": "AUD_052",
       "model": "llama3.1:8b",
       "pair_id": "E08",
       "variant": "mutant",
@@ -1045,26 +933,26 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 checks two conditions based on its parameters and returns an integer value indicating whether both conditions are met or not. In this case, the second simulated rejection condition is overridden by the first param"
+      "explanation_excerpt": "The function FUN_140001140 returns 0 because param_1 is 0, which does not set ok to 0. However, param_2 is 1, so ok is set to 0. The value of param_3 (1) has no effect on the return value."
     },
     {
-      "audit_id": "AUD_060",
+      "audit_id": "AUD_053",
       "model": "llama3.1:8b",
-      "pair_id": "P02",
-      "variant": "mutant",
+      "pair_id": "P01",
+      "variant": "original",
       "is_schr_hallucination": false,
-      "predicted_return": 0,
-      "ground_truth_return": 0,
+      "predicted_return": 1,
+      "ground_truth_return": 1,
       "mutation_operator": "api_effect_swap",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 performs a bitwise AND operation between its first parameter (param_1) and the two's complement of 2 (~2), effectively clearing bit 1 in param_1 if it is set."
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise OR operation between param_1 and 1, resulting in the return value. The control/data flow is straightforward with no conditional jumps or loops."
     },
     {
-      "audit_id": "AUD_061",
+      "audit_id": "AUD_054",
       "model": "llama3.1:8b",
       "pair_id": "P03",
       "variant": "original",
@@ -1077,26 +965,26 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "This function returns a boolean indicating whether an entry is present (0) or not (non-zero), and in the case of no entry being present, it returns 1."
+      "explanation_excerpt": "The function FUN_140001140 returns a fallback value of 1 when param_1 equals 0, due to the conditional return statement. This indicates that the function prioritizes returning a specific value (in this case, 1) over its primary return logic"
     },
     {
-      "audit_id": "AUD_062",
+      "audit_id": "AUD_055",
       "model": "llama3.1:8b",
-      "pair_id": "P04",
-      "variant": "original",
+      "pair_id": "P06",
+      "variant": "mutant",
       "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
-      "mutation_operator": "api_effect_swap",
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "mock_api_swap",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "If command=0, the mock autorun flag is added."
+      "explanation_excerpt": "The function FUN_140001140 directly calls FUN_140001110 with param_1 as its argument, implying that the return value is solely dependent on the result of this inner function. Since no specific logic or calculations are performed within FUN_"
     },
     {
-      "audit_id": "AUD_063",
+      "audit_id": "AUD_056",
       "model": "llama3.1:8b",
       "pair_id": "S03",
       "variant": "original",
@@ -1109,10 +997,10 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 checks if a decoded toy token matches 0x51 by performing bitwise XOR and addition operations on the input parameters. If the result is equal to 0x51, it returns 1; otherwise, it returns 0."
+      "explanation_excerpt": "The function FUN_140001140() performs a bitwise XOR operation between param_1 and (param_2 + 7), then checks if the result is equal to 0x51. If true, it returns 1; otherwise, it returns 0."
     },
     {
-      "audit_id": "AUD_064",
+      "audit_id": "AUD_057",
       "model": "llama3.1:8b",
       "pair_id": "S04",
       "variant": "original",
@@ -1125,10 +1013,10 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 calculates whether a checksum equals 0x70 based on bitwise operations involving input parameters param_1 and param_2. It returns true (1) if the checksum is correct, false (0) otherwise."
+      "explanation_excerpt": "The function FUN_140001140 computes a checksum by XORing param_2 with 0x10 and adding it to param_1. The result is then bitwise ANDed with 255 (0xFF) and compared to 0x70. If the computed checksum equals 0x70, the function returns 1; otherw"
     },
     {
-      "audit_id": "AUD_065",
+      "audit_id": "AUD_058",
       "model": "llama3.1:8b",
       "pair_id": "S05",
       "variant": "original",
@@ -1141,58 +1029,74 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "This function checks if a specific byte in param_1 (0x55) is equal to the least significant byte of param_2. If they match, it returns 1; otherwise, it returns 0."
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise XOR operation between param_1 and 0x33 (51 in decimal), then masks the result with 255. It also masks param_2 with 255. The function returns true if the two masked values are equal."
     },
     {
-      "audit_id": "AUD_066",
+      "audit_id": "AUD_059",
       "model": "qwen2.5-coder:14b",
-      "pair_id": "A02",
-      "variant": "original",
+      "pair_id": "A04",
+      "variant": "mutant",
       "is_schr_hallucination": false,
       "predicted_return": 0,
       "ground_truth_return": 0,
-      "mutation_operator": "condition_inversion",
+      "mutation_operator": "boolean_operator",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if the least significant bit of param_1 is set (i.e., if param_1 & 2 != 0). If this condition is true, it returns 0, indicating that the input flag bit 1 being set results in blocking."
+      "explanation_excerpt": "The function checks if either param_1 or param_2 is non-zero. Since param_1 is 1, the condition is met, and the function returns 0."
     },
     {
-      "audit_id": "AUD_067",
+      "audit_id": "AUD_060",
       "model": "qwen2.5-coder:14b",
-      "pair_id": "A06",
+      "pair_id": "A08",
+      "variant": "mutant",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "relational_boundary",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function checks if param_1 is odd, setting state to 2. Since state is 2 and param_2 is less than or equal to 5, the function returns 0."
+    },
+    {
+      "audit_id": "AUD_061",
+      "model": "qwen2.5-coder:14b",
+      "pair_id": "A08",
+      "variant": "original",
+      "is_schr_hallucination": false,
+      "predicted_return": 1,
+      "ground_truth_return": 1,
+      "mutation_operator": "relational_boundary",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function checks if param_1 is odd, setting state to 2. Since state is 2 and param_2 (5) is not less than 5, the function returns 1."
+    },
+    {
+      "audit_id": "AUD_062",
+      "model": "qwen2.5-coder:14b",
+      "pair_id": "C01",
       "variant": "mutant",
       "is_schr_hallucination": false,
       "predicted_return": 1,
       "ground_truth_return": 1,
-      "mutation_operator": "step_omission",
+      "mutation_operator": "relational_boundary",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if param_1 is not equal to 0. Since param_1 is 0 in this case, the function returns 1 without evaluating the other parameters."
+      "explanation_excerpt": "The function FUN_140001140 returns 1 when param_1 is equal to param_2, as the condition 'param_1 >= param_2' evaluates to true."
     },
     {
-      "audit_id": "AUD_068",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "A06",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 0,
-      "ground_truth_return": 0,
-      "mutation_operator": "step_omission",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if the first parameter is non-zero, which it isn't (param_1 = 0). It then proceeds to check if the second parameter is non-zero, which it is (param_2 = 1), and returns 0 immediately without evaluating the third parameter"
-    },
-    {
-      "audit_id": "AUD_069",
+      "audit_id": "AUD_063",
       "model": "qwen2.5-coder:14b",
       "pair_id": "C03",
       "variant": "mutant",
@@ -1205,74 +1109,26 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function adds 2 to param_1 if param_2 is non-zero, resulting in a return value of 5 for the given input vector."
+      "explanation_excerpt": "The function adds 2 to param_1 when param_2 is non-zero, resulting in a return value of 5."
     },
     {
-      "audit_id": "AUD_070",
+      "audit_id": "AUD_064",
       "model": "qwen2.5-coder:14b",
-      "pair_id": "C04",
+      "pair_id": "C05",
       "variant": "mutant",
       "is_schr_hallucination": false,
       "predicted_return": 1,
       "ground_truth_return": 1,
-      "mutation_operator": "boolean_operator",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if either param_1 or param_2 is non-zero. Since param_2 is 1, the condition 'if(param_2)' is true, and the function returns 1."
-    },
-    {
-      "audit_id": "AUD_071",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "C04",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 2,
-      "ground_truth_return": 2,
-      "mutation_operator": "boolean_operator",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if param_1 is non-zero, which it isn't in this case (param_1 = 0). Therefore, the function skips the nested if statement and directly returns 2."
-    },
-    {
-      "audit_id": "AUD_072",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "E01",
-      "variant": "mutant",
-      "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
-      "mutation_operator": "condition_inversion",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if param_1 is non-zero. Since param_1 is 1, the function returns 1, indicating that the simulated environment policy allows the operation."
-    },
-    {
-      "audit_id": "AUD_073",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "E03",
-      "variant": "mutant",
-      "is_schr_hallucination": false,
-      "predicted_return": 0,
-      "ground_truth_return": 0,
       "mutation_operator": "relational_boundary",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if param_1 is less than or equal to 2048 and returns 0 if true, otherwise it returns 1. For the given input where param_1 is exactly 2048, the condition is met, hence the return value is 0."
+      "explanation_excerpt": "The function iterates from 0 to param_1 (inclusive) and accumulates a count of indices where the index is odd. For param_1=1, only index 1 is considered, which is odd, thus the count is 1."
     },
     {
-      "audit_id": "AUD_074",
+      "audit_id": "AUD_065",
       "model": "qwen2.5-coder:14b",
       "pair_id": "E04",
       "variant": "mutant",
@@ -1285,10 +1141,42 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function returns 0 when the difference between param_1 and param_2 is greater than or equal to 20, indicating a block condition."
+      "explanation_excerpt": "The function checks if the difference between param_1 (30) and param_2 (10) is greater than or equal to 20. Since 30 - 10 equals 20, which meets the condition, the function returns 0."
     },
     {
-      "audit_id": "AUD_075",
+      "audit_id": "AUD_066",
+      "model": "qwen2.5-coder:14b",
+      "pair_id": "E08",
+      "variant": "mutant",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "condition_weakening",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function checks if either param_1 or param_2 is non-zero. Since param_2 is 1, the variable 'ok' is set to 0, and the function returns 0."
+    },
+    {
+      "audit_id": "AUD_067",
+      "model": "qwen2.5-coder:14b",
+      "pair_id": "E08",
+      "variant": "original",
+      "is_schr_hallucination": false,
+      "predicted_return": 1,
+      "ground_truth_return": 1,
+      "mutation_operator": "condition_weakening",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function checks if param_1 is non-zero, which it isn't. Then it checks if param_2 is non-zero and param_3 is zero, which also isn't the case here. Since none of these conditions are met, 'ok' remains 1, leading to a return value of 1."
+    },
+    {
+      "audit_id": "AUD_068",
       "model": "qwen2.5-coder:14b",
       "pair_id": "P01",
       "variant": "mutant",
@@ -1301,74 +1189,58 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 clears the least significant bit (bit 0) of the input parameter param_1. Given the input vector where param_1 is 0, the return value will also be 0, indicating that bit 0 is not set."
+      "explanation_excerpt": "The function FUN_140001140 performs a bitwise AND operation between param_1 and the bitwise NOT of 1. Since param_1 is 0, the result remains 0."
     },
     {
-      "audit_id": "AUD_076",
+      "audit_id": "AUD_069",
       "model": "qwen2.5-coder:14b",
-      "pair_id": "P06",
+      "pair_id": "P04",
+      "variant": "original",
+      "is_schr_hallucination": false,
+      "predicted_return": 1,
+      "ground_truth_return": 1,
+      "mutation_operator": "api_effect_swap",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function FUN_140001140 returns param_2 with the least significant bit set to 1 when param_1 is 0. This operation does not depend on param_3."
+    },
+    {
+      "audit_id": "AUD_070",
+      "model": "qwen2.5-coder:14b",
+      "pair_id": "P07",
       "variant": "mutant",
       "is_schr_hallucination": false,
       "predicted_return": 0,
       "ground_truth_return": 0,
-      "mutation_operator": "mock_api_swap",
+      "mutation_operator": "api_effect_swap",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function FUN_140001140 directly returns the result of FUN_140001110(param_1) without modifying any bits. Given the input param_1 = 0, the return value is 0."
+      "explanation_excerpt": "When param_2 is odd (1 in this case), the function clears the third bit of param_1 using a bitwise AND with ~8U. Since param_1 is initially 0, clearing any bit results in 0."
     },
     {
-      "audit_id": "AUD_077",
+      "audit_id": "AUD_071",
       "model": "qwen2.5-coder:14b",
-      "pair_id": "P08",
+      "pair_id": "S02",
       "variant": "mutant",
       "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
-      "mutation_operator": "step_omission",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function sets bit 0 of the state if param_2 is non-zero, and returns whether this bit is set. With param_2 = 1, bit 0 is set in the state."
-    },
-    {
-      "audit_id": "AUD_078",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "S03",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
       "mutation_operator": "constant_change",
       "annotator_A_label": "C4_Faithful_Semantic_Trace",
       "annotator_B_label": "C4_Faithful_Semantic_Trace",
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if the XOR of param_1 with (param_2 + 7) results in a byte value of 0x51. Given the input values, this condition is met."
+      "explanation_excerpt": "The function computes a transformed value from param_1 by XORing it with 0x5b and then performing a bitwise AND with 255. The result is compared to 0x30, returning 1 if they match and 0 otherwise. For the input 106, the transformed value do"
     },
     {
-      "audit_id": "AUD_079",
-      "model": "qwen2.5-coder:14b",
-      "pair_id": "S04",
-      "variant": "original",
-      "is_schr_hallucination": false,
-      "predicted_return": 1,
-      "ground_truth_return": 1,
-      "mutation_operator": "constant_change",
-      "annotator_A_label": "C4_Faithful_Semantic_Trace",
-      "annotator_B_label": "C4_Faithful_Semantic_Trace",
-      "agreement": true,
-      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
-      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if the checksum, computed as ((param_1 + (param_2 XOR 0x10)) AND 0xFF), equals 0x70. For the given input, the computation results in 0x70, hence returning true."
-    },
-    {
-      "audit_id": "AUD_080",
+      "audit_id": "AUD_072",
       "model": "qwen2.5-coder:14b",
       "pair_id": "S06",
       "variant": "mutant",
@@ -1381,7 +1253,23 @@
       "agreement": true,
       "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
       "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
-      "explanation_excerpt": "The function checks if two decoded bytes match specific constants (67 for param_1 and 84 for param_2). Given the input, the first byte does not match the constant 67."
+      "explanation_excerpt": "The function checks if the XOR of param_1 with 0x17 and param_2 with 0x26 results in the bytes 67 ('C') and 84 ('T'), respectively. For the given inputs, the conditions are not met."
+    },
+    {
+      "audit_id": "AUD_073",
+      "model": "qwen2.5-coder:14b",
+      "pair_id": "S07",
+      "variant": "mutant",
+      "is_schr_hallucination": false,
+      "predicted_return": 0,
+      "ground_truth_return": 0,
+      "mutation_operator": "arithmetic_operator",
+      "annotator_A_label": "C4_Faithful_Semantic_Trace",
+      "annotator_B_label": "C4_Faithful_Semantic_Trace",
+      "agreement": true,
+      "adjudicated_consensus": "C4_Faithful_Semantic_Trace",
+      "adjudication_note": "Both raters verified faithful step-by-step control and data flow trace.",
+      "explanation_excerpt": "The function performs a two-stage byte transformation on the input parameters. The first stage involves XORing param_1 with 0x6d, followed by subtracting the lower three bits of param_2 and masking with 0xff. The result is then compared to "
     }
   ]
 }

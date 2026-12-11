@@ -237,11 +237,11 @@ def main():
     print("==============================================================================")
     print("  SCHR-Bench: Dual-Annotator Free-Form Explanation Audit (Cohen's Kappa)")
     print("==============================================================================")
-    print(f"Total Audited CT1 Explanations : N = {overall_stats['n']} (50 Errors + 30 Controls)")
+    print(f"Total Audited CT1 Explanations : N = {overall_stats['n']} ({len(error_only_pairs)} Errors + {len(sampled_controls)} Controls)")
     print(f"Overall Observed Agreement (Po): {overall_stats['p_o']*100:.1f}% ({overall_stats['agreed']}/{overall_stats['n']})")
     print(f"Overall Expected Agreement (Pe): {overall_stats['p_e']*100:.1f}%")
     print(f"Overall Multi-Class Cohen's κ  : {overall_stats['kappa']:.3f} [95% CI: {ci_low:.3f}, {ci_high:.3f}]")
-    print(f"Error-Only Subset (N=50) κ     : {error_stats['kappa']:.3f} [95% CI: {err_ci_low:.3f}, {err_ci_high:.3f}] (Po = {error_stats['p_o']*100:.1f}%)")
+    print(f"Error-Only Subset (N={len(error_only_pairs)}) κ     : {error_stats['kappa']:.3f} [95% CI: {err_ci_low:.3f}, {err_ci_high:.3f}] (Po = {error_stats['p_o']*100:.1f}%)")
     print(f"Saved anonymized dataset to    : {OUT_JSON_PATH}")
     print("==============================================================================")
 

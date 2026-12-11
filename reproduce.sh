@@ -16,41 +16,45 @@ fi
 
 echo "========================================================================"
 echo "  SCHR-Bench: Reproducibility Pipeline (Mode: $MODE)"
-echo "  Artifact Package: SOC-RL-v2.0"
+echo "  Artifact Package: SCHR-Bench V4 (EAI RAIDS 2027)"
 echo "========================================================================"
 
 echo ""
-echo "[Step 1A/5] Running Standalone Binary Build & Assertion Suite (check_suite.py)..."
+echo "[Step 1A/6] Running Standalone Binary Build & Assertion Suite (check_suite.py)..."
 python3 dataset/SCHR_Bench_C_Functions/tools/check_suite.py
 
 echo ""
-echo "[Step 1B/5] Generating E0 Sanity Check Report & Table 1 (step0_verify_e0_windows.py)..."
+echo "[Step 1B/6] Generating E0 Sanity Check Report & Table 1 (step0_verify_e0_windows.py)..."
 python3 code/step0_verify_e0_windows.py
 
 echo ""
-echo "[Step 1C/5] Building & Verifying 30 Obfuscated PE64 Binaries (build_and_verify_obfuscated_pe64.py)..."
+echo "[Step 1C/6] Building & Verifying 30 Obfuscated PE64 Binaries (build_and_verify_obfuscated_pe64.py)..."
 python3 code/build_and_verify_obfuscated_pe64.py
 
 echo ""
-echo "[Step 2/5] Generating Leak-Free Normalized Contexts (decompiled_contexts_80.json)..."
+echo "[Step 2/6] Generating Sanitized Disassembly Contexts (decompiled_contexts_80.json)..."
 python3 code/extract_contexts.py
 
 echo ""
-echo "[Step 3/5] Reproducing Statistical Tables (SCHR, 95% Wilson CI, M1-M5, Spearman rho, McNemar, AUROC)..."
+echo "[Step 3/6] Reproducing V4 Statistical Tables (SCHR, Pair Invariance, 95% Wilson CI, Spearman rho, McNemar, AUROC)..."
 python3 code/step4_compute_statistics_and_tables.py
 
 echo ""
-echo "[Step 4/5] Computing Dual-Annotator Free-Form Explanation Audit (Cohen's Kappa, N=80)..."
+echo "[Step 4/6] Computing Dual-Annotator CT1 Free-Form Explanation Audit (Cohen's Kappa, N=73)..."
 python3 code/step6_compute_cohens_kappa.py
 
 echo ""
-echo "[Step 5/5] Verifying 20-Pair Stratified Q4 vs. FP16 Control Protocol Baseline..."
+echo "[Step 5/6] Verifying 20-Pair Stratified Q4 vs. Frontier API Control Baseline..."
 python3 code/step5_fp16_api_subset_ablation.py --baseline-only
+
+echo ""
+echo "[Step 6/6] Regenerating Dynamic SSOT LaTeX Macros (paper_macros.tex)..."
+python3 code/generate_paper_macros.py --no-write-repo
 
 if [ "$MODE" = "live" ]; then
     echo ""
-    echo "[Live Mode] Executing Full LLM Benchmark Suite via Ollama (--max-pairs 40)..."
-    python3 code/step3_mcp_server_and_benchmark.py --mode return --max-pairs 40
+    echo "[Live Mode] Executing Full Sanitized Layer 1 & Layer 2 LLM Benchmark Suite via Ollama..."
+    python3 code/step3_rerun_layer1_clean.py
     python3 code/step3_mcp_server_and_benchmark.py --mode mcq
 fi
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SCHR-Bench: Router API / Full-Precision 20-Pair (N=40) Ablation Runner
+# SCHR-Bench: Router API (modelapi.vn) 20-Pair (N=40) Frontier Ablation Runner
 # Compatible with both WSL2 (Tier 1 Host) and Kali Linux VM (tier2_kali)
 # ==============================================================================
 set -euo pipefail
@@ -15,26 +15,27 @@ if [ -z "${ROUTER_API_KEY:-}" ]; then
     echo "========================================================================"
     python3 code/step5_fp16_api_subset_ablation.py --baseline-only
     echo ""
-    echo "To run Live Full-Precision / Frontier Model Evaluation via Router API:"
-    echo "  export ROUTER_API_BASE=\"https://<your-router-api-domain>/v1\""
+    echo "To run Live Full-Precision Frontier Evaluation via modelapi.vn:"
+    echo "  export ROUTER_API_BASE=\"https://modelapi.vn/v1\""
     echo "  export ROUTER_API_KEY=\"sk-...\""
-    echo "  export ROUTER_MODEL=\"qwen/qwen-2.5-coder-14b-instruct\""
+    echo "  export ROUTER_MODELS=\"gemini-2.5-flash deepseek-v4.1-flash\""
     echo "  bash tier2_kali/run_router_api_ablation.sh"
     exit 0
 fi
 
-API_BASE="${ROUTER_API_BASE:-https://api.openai.com/v1}"
-MODEL_NAME="${ROUTER_MODEL:-qwen/qwen-2.5-coder-14b-instruct}"
+API_BASE="${ROUTER_API_BASE:-https://modelapi.vn/v1}"
+MODELS_STR="${ROUTER_MODELS:-${ROUTER_MODEL:-gemini-2.5-flash}}"
 
 echo "========================================================================"
 echo "  SCHR-Bench: Running Live 20-Pair (N=40) Ablation via Router API"
 echo "  Endpoint : $API_BASE"
-echo "  Model    : $MODEL_NAME"
+echo "  Models   : $MODELS_STR"
 echo "========================================================================"
 
+# shellcheck disable=SC2086
 python3 code/step5_fp16_api_subset_ablation.py \
     --provider router \
     --api-base "$API_BASE" \
     --api-key "$ROUTER_API_KEY" \
-    --model "$MODEL_NAME" \
+    --models $MODELS_STR \
     --output "results/fp16_api_subset_ablation.json"
