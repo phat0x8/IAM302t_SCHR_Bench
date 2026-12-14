@@ -50,3 +50,19 @@ status: "V4 Complete — 540 Sanitized Runs Re-Executed & Verified"
 3. **`EAI_RAIDS_2027_Anonymous_LaTeX_Source.zip`**: Gói mã nguồn LaTeX chuẩn Springer LNICST (bao gồm `DescriptionTexts.txt` phục vụ yêu cầu EU Accessibility Alt-Text).
 4. **`Cover_Letter_EAI_RAIDS_2027.md`**: Thư ngỏ gửi Ban Chương trình hội nghị EAI RAIDS 2027.
 5. **Kho mã nguồn ẩn danh đã đồng bộ 100% log SHA-256 mới:** `https://anonymous.4open.science/r/SCHR-Bench-Anon-827B`.
+
+
+---
+
+## Vòng 5 — Tiếp thu góp ý V5 (`G7_Gop_y_PP_V5.md`, 14/12/2026) — Sẵn sàng nộp EAI RAIDS 2027
+
+| STT | Nội dung góp ý V5 của Thầy Đỉnh | Phương án xử lý & Bằng chứng trong V5 |
+| :-: | :--- | :--- |
+| **1** | **PIR của Qwen không vượt kỳ vọng độc lập** | Đã bổ sung cột **Expected PIR (Independence)** và kiểm định **Fisher's Exact (1 phía)** vào **Table 4** & **Fig. 3(b)**. Kết luận tách bạch xuyên suốt Abstract, Sec. 4.2, Sec. 6 & Conclusion: `llama3.1:8b` có *mutation blindness* có ý nghĩa thống kê trên cả 3 tầng ($p = 0.0019, 0.0177, 0.0008$), trong khi `qwen2.5-coder:14b` khớp sát giả định lỗi độc lập ($p \in [0.4965, 0.7550]$). |
+| **2** | **AUROC `0.904–0.981` tuần hoàn theo định nghĩa** | Đã xóa bỏ cụm từ `"non-circular"` và gỡ `AUROC 0.904–0.981` khỏi Abstract & Conclusion; giải thích rõ tính chất cấu trúc trong Sec. 4.2 và bỏ khuyến nghị thực tiễn không khả thi về việc hỏi LLM khi đã có input phân biệt. |
+| **3** | **Logic kiểm định `H1`, `H3`, `H4`** | Đã bỏ ngưỡng tùy ý `≥ 20%` ở `H1`; đảo `H3` thành giả thuyết có hướng và báo cáo `not supported` kèm hiệu tỷ lệ theo cặp $\Delta\text{SCHR}$ & `95% Wald CI` ở **Table 8**; chuyển **RQ4** thành câu hỏi khám phá pilot ($N=10$). |
+| **4** | **Minh bạch hóa Dual-Rater Audit & báo cáo phân bố lỗi** | Đã loại bỏ hoàn toàn hàm mô phỏng rater cũ (`step6_compute_cohens_kappa.py`), thay bằng **Author-Verified Qualitative Error Taxonomy** trên toàn bộ `N=43` lỗi CT1 (`audit/author_verified_error_taxonomy_43.csv` + `documentation/coding_guidelines.md`), không khẳng định Cohen's $\kappa$ giả, và đưa **Table 11** vào bài (`llama3.1:8b`: `46.2%` đảo nhánh `C2`; `qwen2.5-coder:14b`: `52.9%` sai bitmask/hex `C3`). |
+| **5** | **Thực nghiệm kiểm soát lượng tử hóa (`Q8_0`), parse output & Fig. 1** | Chạy thật đủ `80` biến thể `CT1` của `llama3.1:8b-instruct-q8_0` (`Q8_0`): SCHR `31.2%` (25/80), PIR `60.0%` (Fisher $p=0.0039$), McNemar vs `Q4_K_M`: $\Delta = -1.25$ pp `[-6.72, +4.22]`, $p = 1.0000$ — loại trừ giả thuyết lỗi do nén 4-bit. Báo cáo minh bạch `0/540` lỗi parse số nguyên & `3/540` giải thích cắt ở 160 token. Sửa nhãn **Fig. 1** ghi rõ Frontier API harness `(provided, not run)`. |
+| **6** | **Sửa lỗi ẩn `Obf2_Sub` (E4), multi-valued, Fig. 2 & CPU offload** | Khi rà soát tổng quát thực nghiệm, phát hiện `Obf2_Sub` cũ không khớp chuỗi không dấu cách (`!=0`) nên sửa chuẩn toán học MBA trên `10/10` biến thể, xác minh `60/60` PE64 assertions và chạy lại 40 lượt E4 (`Obf1_CFF` giữ nguyên `20%/10%`, MBA thật đẩy cả 2 model lên `40%–50%`). Hạ giọng *multi-valued* thành *"a single instance"*; làm rõ E4 chỉ đưa pseudocode C làm rối; bổ sung miễn trừ ground truth ở caption Fig. 2; giải thích latency `21–24s` của Qwen 14B (~9 GB) do CPU offload trên GPU 6 GB VRAM. |
+| **7** | **Script kiểm chứng prompt theo SHA-256 hash & dọn repo** | Tạo `code/verify_prompt_integrity.py` (tích hợp trong `reproduce.sh`) kiểm chứng khớp `620/620` hash SHA-256 (`540` primary + `80` `Q8_0`) với `0` rò rỉ nhãn semantic. |
+| **8** | **Abstract 150–250 từ, trích dẫn Basque et al. & định vị RAIDS** | Rút gọn Abstract còn **`235` từ**; đính chính trích dẫn Basque et al. (NDSS 2026: $\ge 231\%$ slowdown tốc độ hiểu do *vulnerability hallucinations*); bổ sung trục **Responsible / Trustworthy AI** ở Introduction, từ khóa `Trustworthy AI`, `AI Reliability`, và chọn track *Safety and Reliability of AI*. |

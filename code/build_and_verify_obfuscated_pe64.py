@@ -96,8 +96,8 @@ def generate_obfuscated_c_source(orig_c_text: str, mode: str) -> str:
             "}\n"
         )
     elif mode == "Obf2_Sub":
-        body_mba = raw_body.replace("!= 0", "^ 0x0 != ((b & ~b))")
-        body_mba = body_mba.replace("== 0", "== ((c ^ c) & 0xff)")
+        from extract_contexts import apply_mba_substitution
+        body_mba = apply_mba_substitution(raw_body, "a", "b", "c")
         new_target = (
             "KEEP int target(int a, int b, int c) {\n"
             "    volatile int _mba_mask = (b & ~b);\n"
@@ -106,7 +106,8 @@ def generate_obfuscated_c_source(orig_c_text: str, mode: str) -> str:
             "}\n"
         )
     elif mode == "Obf3_Combined":
-        body_mba = raw_body.replace("!= 0", "^ 0x0 != ((b & ~b))")
+        from extract_contexts import apply_mba_substitution
+        body_mba = apply_mba_substitution(raw_body, "a", "b", "c")
         new_target = (
             "KEEP int target(int a, int b, int c) {\n"
             "    volatile unsigned int _dispatch = (((unsigned int)a * ((unsigned int)a + 1U)) & 1U) ^ 0x7f01U;\n"

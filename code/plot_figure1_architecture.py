@@ -94,8 +94,8 @@ def main():
     ax.add_patch(t1_outer)
     ax.text(
         0.325, 0.902,
-        "Tier 1: Deterministic LLM Inference Engine (WSL2 GPU Server & Full-Precision Control Protocol)",
-        ha="center", va="top", fontsize=10.5, fontweight="bold", color="#1e3a8a", zorder=3,
+        "Tier 1: Deterministic LLM Inference Engine (WSL2 GPU+CPU Server & Q8_0 Quantization Control)",
+        ha="center", va="top", fontsize=10.2, fontweight="bold", color="#1e3a8a", zorder=3,
     )
 
     draw_box(
@@ -104,25 +104,25 @@ def main():
         [
             "• Ollama REST API (127.0.0.1:11434)",
             "• Greedy Decoding: tau = 0.0, seed = 42",
-            "• LLaMA-3.1 8B (GGUF Q4_K_M)",
-            "• Qwen2.5-Coder 14B (GGUF Q4_K_M)",
+            "• LLaMA-3.1 8B (Q4_K_M + Q8_0 CT1 Control)",
+            "• Qwen2.5-Coder 14B (Q4_K_M, CPU Offload)",
             "• Provenance: SHA-256 Prompt Hash + UTC",
         ],
-        edge_color="#2563eb", fill_color="#ffffff", title_color="#1d4ed8", fontsize=8.3, title_size=9.2,
+        edge_color="#2563eb", fill_color="#ffffff", title_color="#1d4ed8", fontsize=8.2, title_size=9.1,
     )
 
     draw_box(
         ax, 0.342, 0.565, 0.270, 0.295,
-        "Dual-Layer Query Protocol (1,020 Runs)",
+        "Dual-Layer Query Protocol (1,100 Runs)",
         [
-            "• Layer 1 (540 Runs): Concrete Input Vector 1",
-            "  -> JSON {predicted_return, explanation}",
-            "  (480 Core CT1-CT3 + 60 E4 Obf. Pilot)",
+            "• Layer 1 (540 Core+E4 + 80 Q8_0 Runs):",
+            "  JSON {predicted_return, explanation}",
+            "  (480 CT1-CT3 + 60 E4 Obf + 80 Q8_0 CT1)",
             "• Layer 2 (480 Runs): 240 Paired 4-Option",
             "  Length-Neutral Gold Set MCQs (CT1-CT3)",
-            "• +20-Pair Full-Precision / API Control Subset",
+            "• Frontier API Harness (provided, not run)",
         ],
-        edge_color="#2563eb", fill_color="#ffffff", title_color="#1d4ed8", fontsize=8.2, title_size=9.2,
+        edge_color="#2563eb", fill_color="#ffffff", title_color="#1d4ed8", fontsize=8.1, title_size=9.1,
     )
 
     # Top-Right Container: Optional Qualitative Malware Grounding (Dashed to emphasize qualitative scope)
@@ -201,13 +201,13 @@ def main():
         [
             "• SCHR (%) [95% Wilson CI] (Orig vs. Mut)",
             "• Pair-Level Accuracy (Both Variants Correct)",
-            "• Pair Invariance Rate: Pr[y_orig == y_mut]",
-            "  (Direct Output-Agnostic Inertia Metric)",
+            "• PIR vs. Independence Baseline + Fisher Exact p",
             "• Exploratory 1-3g Pairwise BLEU & AUROC",
-            "• Exact Paired McNemar Tests (CT1 vs CT2/3)",
-            "• Dual-Rater CT1 Explanation Audit (Cohen's k)",
+            "• Paired McNemar & 95% Delta CI (CT1 vs CT2/3)",
+            "• Author-Verified Error Taxonomy (N = 43)",
+            "• Cryptographic SHA-256 Zero-Leak Verifier",
         ],
-        edge_color="#059669", fill_color="#ffffff", title_color="#065f46", fontsize=8.1, title_size=9.2,
+        edge_color="#059669", fill_color="#ffffff", title_color="#065f46", fontsize=8.0, title_size=9.2,
     )
 
     # Arrows inside Tier 2

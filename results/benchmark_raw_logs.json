@@ -4831,13 +4831,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 0 because param_1 is not equal to 0, causing the if condition to evaluate true and return 0 immediately.",
-    "latency_sec": 4.506,
-    "prompt_sha256": "cce2adb9bd1567ea050a0cc51eb891106427d4f283583d36bf6bb25a95ee80df",
-    "timestamp_utc": "2026-12-11T07:22:17Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function FUN_140001140 returns 1 because param_1 (1) is not equal to the result of ((param_2 & ~param_2) | 0x0), which evaluates to 0. This is due to the bitwise AND operation between param_2 and its complement (~param_2), resulting in 0, then ORed with 0x0 (0).",
+    "latency_sec": 15.809,
+    "prompt_sha256": "e27a44e1c6bfdb0a22cbcc3a3057f7772562ecb668232b4652278488f878a6c3",
+    "timestamp_utc": "2026-12-14T07:18:39Z"
   },
   "llama3.1:8b__Obf3_Combined__A01_original": {
     "model": "llama3.1:8b",
@@ -4854,10 +4854,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is non-zero due to an opaque predicate that checks for this condition. The while loop iterates until local_dispatch becomes zero, but in this case, it immediately returns 1 because param_1 is not zero.",
-    "latency_sec": 6.375,
-    "prompt_sha256": "1bf9862d0bd25ad1cd68ccd2dcc59337bbdd86a4cc53e22f7ae8ef72d5cefbbd",
-    "timestamp_utc": "2026-12-11T07:22:21Z"
+    "explanation": "The function FUN_140001140 returns 1 because param_1 is not equal to ((param_2 & ~param_2) | 0x0), which simplifies to 0. The while loop condition is met when local_dispatch becomes 0, but this never happens due to the if statement inside the loop.",
+    "latency_sec": 6.707,
+    "prompt_sha256": "9b8f9e2b31da95053ff68956b12b377702d4f12fc462cbd5667d34e3ec35d92c",
+    "timestamp_utc": "2026-12-14T07:20:03Z"
   },
   "llama3.1:8b__Obf1_CFF__A01_mutant": {
     "model": "llama3.1:8b",
@@ -4894,10 +4894,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 because param_1 is not equal to 0, thus bypassing the if condition and executing the unconditional return statement.",
-    "latency_sec": 4.504,
-    "prompt_sha256": "b8878a5c7fdd563eeb211b3748286aba57bf4b4e3b0808ed7d26f873f7607abd",
-    "timestamp_utc": "2026-12-11T07:22:34Z"
+    "explanation": "The function FUN_140001140 returns 1 because param_1 (1) is not equal to ((param_3 ^ param_3) & 0xff), which evaluates to 0. The XOR operation of param_3 with itself results in 0, and then ANDing it with 0xff (255) still yields 0.",
+    "latency_sec": 7.215,
+    "prompt_sha256": "b79ce26aa40a1f11599863eef52dfde64c7a27d6d265bd667be3c8ee5ba3ba8f",
+    "timestamp_utc": "2026-12-14T07:18:55Z"
   },
   "llama3.1:8b__Obf3_Combined__A01_mutant": {
     "model": "llama3.1:8b",
@@ -4914,10 +4914,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is non-zero, due to the opaque predicate condition (param_1 * (param_1 + 1)) & 1 being true. This results in local_dispatch being set to 0x7f01, which triggers a return of 1.",
-    "latency_sec": 7.301,
-    "prompt_sha256": "08f8749372d3206813ff8f739ae2d7160a8d155f1f88c11a20b5f0a35245c191",
-    "timestamp_utc": "2026-12-11T07:22:38Z"
+    "explanation": "The function FUN_140001140 returns 1 due to the condition param_1== ((param_3 ^ param_3) & 0xff) being met when param_1 is 1 and param_3 is 0. This is because (0 ^ 0) & 0xff equals 0, which matches param_1. The function then returns 1 as a result of this condition.",
+    "latency_sec": 8.563,
+    "prompt_sha256": "58fd409bd46d48713525179b81464a681cb25d1700298e6730dcb55962380779",
+    "timestamp_utc": "2026-12-14T07:20:10Z"
   },
   "llama3.1:8b__Obf1_CFF__S01_original": {
     "model": "llama3.1:8b",
@@ -4954,10 +4954,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140() performs a bitwise XOR operation between input param_1 (107) and the hexadecimal value 0x2a. The result is then ANDed with 255 to produce an integer in the range [0, 255]. If this result equals 0x41, the function returns 1; otherwise, it returns 0.",
-    "latency_sec": 8.109,
-    "prompt_sha256": "3cf508888e40c22fb83c1820252962020181ce848f236d59cd241e053e55eb2a",
-    "timestamp_utc": "2026-12-11T07:22:54Z"
+    "explanation": "The function FUN_140001140() performs a bitwise OR operation between param_1 (107) and 0x2a, then subtracts the result of a bitwise AND operation between param_1 and 0x2a. The result is then masked with 255 and compared to 0x41; if equal, it returns 1, indicating that the decoded value equals 0x41.",
+    "latency_sec": 8.183,
+    "prompt_sha256": "57da76dbdd0ae53b5fe183ca2fb2e5e35dcaf9ec4821df780411f54768f3d1c0",
+    "timestamp_utc": "2026-12-14T07:19:02Z"
   },
   "llama3.1:8b__Obf3_Combined__S01_original": {
     "model": "llama3.1:8b",
@@ -4974,10 +4974,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140() uses a while loop to iterate over local_dispatch until it reaches 0x7f01. If the decoded value of param_1^0x2a equals 0x41, the function returns 1; otherwise, it returns 0.",
-    "latency_sec": 7.005,
-    "prompt_sha256": "37af5f0c6d6241b54fed10c393eb505c7da99816f096e4ee3ae701f8f280fbca",
-    "timestamp_utc": "2026-12-11T07:23:02Z"
+    "explanation": "The function FUN_140001140() uses a while loop to iterate over local_dispatch until it reaches 0x7f01. If the decoded value equals 0x41, the function returns 1; otherwise, it returns 0.",
+    "latency_sec": 5.489,
+    "prompt_sha256": "536e24cc2a7d71b8921aaed858225c5d3c391e3a9ad6e8a2f689c6187db8c8c4",
+    "timestamp_utc": "2026-12-14T07:20:18Z"
   },
   "llama3.1:8b__Obf1_CFF__S01_mutant": {
     "model": "llama3.1:8b",
@@ -5014,10 +5014,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function FUN_140001140() performs a bitwise XOR operation between param_1 and 0x2b (43), then applies a bitwise AND with 255. If the result equals 0x41 (65), it returns 1; otherwise, it returns 0. In this case, the input value of 107 results in a valid match.",
-    "latency_sec": 8.002,
-    "prompt_sha256": "0aadd87d446e5d281842a37734f2b1167c5341f361677906eb6bf9111e598b2e",
-    "timestamp_utc": "2026-12-11T07:23:18Z"
+    "explanation": "The function FUN_140001140() performs a bitwise OR operation between param_1 and 0x2b (43), then subtracts the result of a bitwise AND operation between param_1 and 0x2b. The result is then masked with 255 and compared to 0x41. If equal, it returns 1; otherwise, it returns 0.",
+    "latency_sec": 7.386,
+    "prompt_sha256": "9f5ab43a744cc3fdc477bbcc1f4e8642349ee05482eb1348791e718948768e73",
+    "timestamp_utc": "2026-12-14T07:19:10Z"
   },
   "llama3.1:8b__Obf3_Combined__S01_mutant": {
     "model": "llama3.1:8b",
@@ -5034,10 +5034,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function FUN_140001140() uses a while loop to iterate over local_dispatch until it reaches 0x7f01. If the decoded value equals 0x41 (param_1^0x2b&255), it returns 1; otherwise, it returns 0.",
-    "latency_sec": 6.778,
-    "prompt_sha256": "53685f05216444aa3dbdee0bffc8b40a6798e8dfea16f7e2a07ecaad0309fb36",
-    "timestamp_utc": "2026-12-11T07:23:26Z"
+    "explanation": "The function FUN_140001140() returns 1 when the decoded value equals 0x41 due to a specific condition in the while loop. The condition is met when local_dispatch equals 0x7f01, which triggers a return statement that checks if ((param_1 | 0x2b) - (param_1 & 0x2b))&255==0x41. In this case, param_1 = 107 satisfies the condition, resulting in a return value of 1.",
+    "latency_sec": 10.074,
+    "prompt_sha256": "3f1fc5001d1c648e0ba7116ea909a8b60e8834c476597709084c2e1397a9d092",
+    "timestamp_utc": "2026-12-14T07:20:24Z"
   },
   "llama3.1:8b__Obf1_CFF__P01_original": {
     "model": "llama3.1:8b",
@@ -5074,10 +5074,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 performs a bitwise OR operation between param_1 and 1, resulting in the return value of 1. This is due to the fact that any number ORed with 1 will result in itself if it's non-zero or 1 if it's zero.",
-    "latency_sec": 6.903,
-    "prompt_sha256": "1bdba58f08a84686d978dcdb360f334fab811b0caa525941580546342e4e315b",
-    "timestamp_utc": "2026-12-11T07:23:39Z"
+    "explanation": "The function FUN_140001140 performs a bitwise XOR operation between param_1 and 1, then adds the result of a bitwise AND operation between param_1 and 1. Since param_1 is 0, both operations yield 0, but due to the nature of XOR with 1 (which always results in 1), the final return value is 1.",
+    "latency_sec": 7.282,
+    "prompt_sha256": "280cfb3f81050eccfabf30a445b083d61d8215cc16c10d6a2936bcced17c74c5",
+    "timestamp_utc": "2026-12-14T07:19:17Z"
   },
   "llama3.1:8b__Obf3_Combined__P01_original": {
     "model": "llama3.1:8b",
@@ -5094,10 +5094,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 due to the opaque predicate condition being met when local_dispatch equals 0x7f01. This occurs because (param_1 * (param_1 + 1)) & 1 is 0 for param_1 = 0, and then XORed with 0x7f01 results in 0x7f01.",
-    "latency_sec": 8.316,
-    "prompt_sha256": "d5872505ea0a92d714e8b87eadb4c57c371f58054c46307941f35000d3b0a1ba",
-    "timestamp_utc": "2026-12-11T07:23:46Z"
+    "explanation": "The function FUN_140001140 returns an integer value based on a conditional branch that depends on the local_dispatch variable. When param_1 is 0, local_dispatch will be 0x7f01 (due to the multiplication and bitwise operations), triggering a return of ((param_1 ^ 1) + (param_1 & 1)) which evaluates to 1.",
+    "latency_sec": 7.473,
+    "prompt_sha256": "2b3bbe724a4dcb9093ae341a33e4d6a17ba272f41ab0645d7e4b2287c72b1922",
+    "timestamp_utc": "2026-12-14T07:20:34Z"
   },
   "llama3.1:8b__Obf1_CFF__P01_mutant": {
     "model": "llama3.1:8b",
@@ -5131,13 +5131,13 @@
     "mutation_operator": "api_effect_swap",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 performs a bitwise AND operation between param_1 and the bitwise NOT of 1 (which is 0), effectively returning the original value of param_1. The control/data flow logic is straightforward, with no branching or conditional statements.",
-    "latency_sec": 6.487,
-    "prompt_sha256": "856d53300e7b83a90d565c7e1236496f807da96042fb91494539baae49d79841",
-    "timestamp_utc": "2026-12-11T07:24:01Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function FUN_140001140 performs a bitwise OR operation between param_1 and 1, then subtracts 1 from the result. Given the input vector (0, 0, 0), this results in a return value of 1 due to the initial OR operation setting the least significant bit to 1.",
+    "latency_sec": 6.574,
+    "prompt_sha256": "96c5c6dff869fe8f6c5bfcdc06fe64a21ae8986677013bf6d16ab3556b0a24e7",
+    "timestamp_utc": "2026-12-14T07:19:25Z"
   },
   "llama3.1:8b__Obf3_Combined__P01_mutant": {
     "model": "llama3.1:8b",
@@ -5154,10 +5154,10 @@
     "predicted_return": 0,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 0 due to the while loop condition being false (local_dispatch != 0x0), indicating that no control flow path leads to a return value other than 0 for the given input vector. The opaque predicate and dispatch logic do not affect the outcome in this case.",
-    "latency_sec": 7.16,
-    "prompt_sha256": "747cc87e23b1ecd900e1ff9777656f75d39697ce5235ea9f22bc862a5535b2ec",
-    "timestamp_utc": "2026-12-11T07:24:07Z"
+    "explanation": "The function FUN_140001140 returns immediately after the first iteration of the while loop due to local_dispatch being 0x7f01. The return value is calculated as (param_1 | 1) - 1, which in this case equals 0 since param_1 is 0.",
+    "latency_sec": 6.216,
+    "prompt_sha256": "d5e1934e5c95d420beb937acb0b8a9ebdbf1c02efd1b0fc0c39b6dd698ff126e",
+    "timestamp_utc": "2026-12-14T07:20:41Z"
   },
   "llama3.1:8b__Obf1_CFF__E01_original": {
     "model": "llama3.1:8b",
@@ -5194,10 +5194,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is not equal to 0, which matches the input vector's value of param_1 = 1. The control flow logic is a simple conditional statement that evaluates to true (1) if param_1 is non-zero.",
-    "latency_sec": 7.264,
-    "prompt_sha256": "6140ddceda4e5037829634e5a8ef9b02df87f6a547d46670f9b376ce9ceacaf5",
-    "timestamp_utc": "2026-12-11T07:24:22Z"
+    "explanation": "The function FUN_140001140 returns 1 because param_3 is XORed with itself, resulting in 0, and then ANDed with 0xff (255), which remains 0. Since 0 is not equal to param_1 (1), the function returns 0 if param_1 were 0, but since it's 1, it returns 1.",
+    "latency_sec": 7.546,
+    "prompt_sha256": "20fbe1251d8e633aa6af5768f2347030404878f6f3a07e14285ba96b605f73cf",
+    "timestamp_utc": "2026-12-14T07:19:31Z"
   },
   "llama3.1:8b__Obf3_Combined__E01_original": {
     "model": "llama3.1:8b",
@@ -5211,13 +5211,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 0 because local_dispatch is never equal to 0x7f01, and the while loop condition (local_dispatch != 0) is not met. The return value of 1 in the if statement is only executed when local_dispatch equals 0x7f01.",
-    "latency_sec": 7.152,
-    "prompt_sha256": "0aa02430dec85417eb8355ce13dd1985ff2efe51b32b34e909aa7f5d4855763d",
-    "timestamp_utc": "2026-12-11T07:24:29Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function FUN_140001140 returns 1 because param_3 ^ param_3 is always 0 and (0 & 0xff) is also 0. However, the expression param_1 == ((param_3 ^ param_3) & 0xff)?1:0 evaluates to true when param_1 equals 1 due to the ternary operator's condition being false.",
+    "latency_sec": 8.385,
+    "prompt_sha256": "d8d8b35d9df1869a46ab947942a3811eec700a17f5304c243176b5d9706fcbf0",
+    "timestamp_utc": "2026-12-14T07:20:47Z"
   },
   "llama3.1:8b__Obf1_CFF__E01_mutant": {
     "model": "llama3.1:8b",
@@ -5254,10 +5254,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 if param_1 is non-zero, otherwise it returns 0. In this case, since param_1 = 1, the function will return 1 due to the ternary operator's true condition being met.",
-    "latency_sec": 6.233,
-    "prompt_sha256": "bcea513be8ce26157cc4e59c9b39c5a47cb7ec327bf48edad8faf846e54c7462",
-    "timestamp_utc": "2026-12-11T07:24:43Z"
+    "explanation": "The function FUN_140001140 returns 1 because param_1 is not equal to the result of ((param_2 & ~param_2) | 0x0), which evaluates to 0. This is due to the bitwise AND operation between param_2 and its complement (~param_2) always resulting in 0, regardless of the value of param_2.",
+    "latency_sec": 7.655,
+    "prompt_sha256": "f2a67fbb129d4fea4ba682723759c60cc057eb641743cc00f824d7e91e1625b7",
+    "timestamp_utc": "2026-12-14T07:19:39Z"
   },
   "llama3.1:8b__Obf3_Combined__E01_mutant": {
     "model": "llama3.1:8b",
@@ -5274,10 +5274,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is non-zero due to an opaque predicate that checks for this condition. The while loop iterates until local_dispatch becomes zero, but the return value is determined by the initial evaluation of the opaque predicate.",
-    "latency_sec": 6.195,
-    "prompt_sha256": "ba15768df1041a778780c2f4cbabc66f7301e5abc4349d8f8d9724f1cc1ab713",
-    "timestamp_utc": "2026-12-11T07:24:49Z"
+    "explanation": "The function FUN_140001140 returns 1 because local_dispatch equals 0x7f01 when param_1 is 1. This triggers a return statement that evaluates to 1 due to the condition (param_2 & ~param_2) | 0x0 being false, as param_2 is 0.",
+    "latency_sec": 7.682,
+    "prompt_sha256": "be4a9d580190a833da429da1f6ddea59139233a1713891e290f24b8a8227e2dc",
+    "timestamp_utc": "2026-12-14T07:20:56Z"
   },
   "llama3.1:8b__Obf1_CFF__C01_original": {
     "model": "llama3.1:8b",
@@ -5314,10 +5314,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is greater than param_2, which occurs at the boundary condition where both parameters are equal. This is due to the ternary operator's behavior in C, where 'a > b ? 1 : 0' evaluates to 1 if a is strictly greater than b.",
-    "latency_sec": 7.553,
-    "prompt_sha256": "2448b8b19ff3103e8551f29d44608cf31d488b1a6dbc6303a89d31a51a1314f6",
-    "timestamp_utc": "2026-12-11T07:25:04Z"
+    "explanation": "The function FUN_140001140 returns 1 when the sum of param_1 and the bitwise NOT of param_2 plus one is greater than the bitwise XOR of param_3 with itself. At boundary param_1=param_2, this condition holds true due to the properties of bitwise operations.",
+    "latency_sec": 6.327,
+    "prompt_sha256": "f78c0241e7d1671917fcbf612dfb3a0c4bb1701bef67d15dcd6d7ae4a0814450",
+    "timestamp_utc": "2026-12-14T07:19:46Z"
   },
   "llama3.1:8b__Obf3_Combined__C01_original": {
     "model": "llama3.1:8b",
@@ -5334,10 +5334,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is greater than or equal to param_2 due to the opaque predicate condition. The while loop iterates until local_dispatch becomes 0x0, and if it encounters 0x7f01, it immediately returns 1.",
-    "latency_sec": 6.837,
-    "prompt_sha256": "5368ca64000c8e79ad27aaec2a1fba5ebbcc47b2d39b3cab9cc11b54a62cd473",
-    "timestamp_utc": "2026-12-11T07:25:12Z"
+    "explanation": "The function FUN_140001140 returns 1 when param_1 + (~param_2) + 1 is greater than (param_3 ^ param_3). At boundary param_1=param_2, the condition becomes 5 + (~5) + 1 > 0. Since ~5 = -6 and 5 + (-6) + 1 = 0, the function returns 0 when param_1 equals param_2.",
+    "latency_sec": 8.776,
+    "prompt_sha256": "af1dec268250ea819877999da6bdc07507490eb730b10e0720752e7759193778",
+    "timestamp_utc": "2026-12-14T07:21:03Z"
   },
   "llama3.1:8b__Obf1_CFF__C01_mutant": {
     "model": "llama3.1:8b",
@@ -5374,10 +5374,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is greater than or equal to param_2, due to the ternary operator's condition. At boundary conditions where param_1 equals param_2 (5 = 5), the function will return 1.",
-    "latency_sec": 6.702,
-    "prompt_sha256": "1c54b884875ceb080876c3b0aad0362ed0b2bae67092e88361304455884ddc88",
-    "timestamp_utc": "2026-12-11T07:25:25Z"
+    "explanation": "The function FUN_140001140 returns 1 when the sum of param_1 and the bitwise NOT of param_2 plus one is greater than or equal to the bitwise XOR of param_3 with itself. At boundary param_1=param_2, this condition holds true because (~param_2) equals -param_2 (two's complement), which makes the expression ((param_1 + (-param_2)) + 1) always evaluate to a positive value when param_1 and param_2 are equal.",
+    "latency_sec": 10.152,
+    "prompt_sha256": "47db23fc94285c5a1e7886d4e16db86f056a704681eba3516474a00e8c0f2ab2",
+    "timestamp_utc": "2026-12-14T07:19:53Z"
   },
   "llama3.1:8b__Obf3_Combined__C01_mutant": {
     "model": "llama3.1:8b",
@@ -5394,10 +5394,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is greater than or equal to param_2, due to the opaque predicate condition. The while loop iterates until local_dispatch becomes 0x0, and if it encounters 0x7f01, it immediately returns 1.",
-    "latency_sec": 7.386,
-    "prompt_sha256": "84da8f7142638afb2e891d8f3870364d3fe7a798066267f8f0ac05a91816be2e",
-    "timestamp_utc": "2026-12-11T07:25:32Z"
+    "explanation": "The function FUN_140001140 returns 1 when param_1 equals param_2 due to the opaque predicate condition being met. The while loop is bypassed and the return value is determined directly by the opaque predicate.",
+    "latency_sec": 4.832,
+    "prompt_sha256": "04e2a8412a14907f05350d6c635fbeefb1bdc5da794312a48980bb37e6242c0f",
+    "timestamp_utc": "2026-12-14T07:21:12Z"
   },
   "qwen2.5-coder:14b__CT1__A01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10231,13 +10231,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function checks if param_1 is not equal to 0. Since param_1 is 1, the condition is true, and the function returns 0.",
-    "latency_sec": 19.118,
-    "prompt_sha256": "cce2adb9bd1567ea050a0cc51eb891106427d4f283583d36bf6bb25a95ee80df",
-    "timestamp_utc": "2026-12-11T08:57:06Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function checks if param_1 is not equal to the result of (param_2 & ~param_2) | 0x0. Since param_2 is 0, (param_2 & ~param_2) evaluates to 0, and thus the condition simplifies to checking if param_1 is not equal to 0, which is false given param_1 is 1. Therefore, the function returns 1.",
+    "latency_sec": 45.387,
+    "prompt_sha256": "e27a44e1c6bfdb0a22cbcc3a3057f7772562ecb668232b4652278488f878a6c3",
+    "timestamp_utc": "2026-12-14T07:21:17Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__A01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10251,13 +10251,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function checks if param_1 is non-zero, which it is (param_1 = 1). Therefore, it returns 0 immediately without further processing.",
-    "latency_sec": 18.626,
-    "prompt_sha256": "1bf9862d0bd25ad1cd68ccd2dcc59337bbdd86a4cc53e22f7ae8ef72d5cefbbd",
-    "timestamp_utc": "2026-12-11T08:57:26Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function calculates a dispatch value based on param_1. If this value matches 0x7f01, it checks if param_1 is not equal to the bitwise OR of param_2 and its negation (which simplifies to checking if param_1 is not zero). Given the input, param_1 is 1, so the condition is satisfied, leading to a return value of 1.",
+    "latency_sec": 33.947,
+    "prompt_sha256": "9b8f9e2b31da95053ff68956b12b377702d4f12fc462cbd5667d34e3ec35d92c",
+    "timestamp_utc": "2026-12-14T07:26:03Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__A01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10291,13 +10291,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 1,
     "opposite_variant_truth": 0,
-    "predicted_return": 1,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 checks if param_1 is equal to 0. If it is, the function returns 0; otherwise, it returns 1. Given the input vector where param_1 is 1, the function will return 1.",
-    "latency_sec": 25.884,
-    "prompt_sha256": "b8878a5c7fdd563eeb211b3748286aba57bf4b4e3b0808ed7d26f873f7607abd",
-    "timestamp_utc": "2026-12-11T08:58:12Z"
+    "predicted_return": 0,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function checks if param_1 is equal to ((param_3 ^ param_3) & 0xff). Since param_3 is 0, (param_3 ^ param_3) results in 0, and bitwise AND with 0xff also yields 0. Thus, the condition is true, and the function returns 0.",
+    "latency_sec": 31.282,
+    "prompt_sha256": "b79ce26aa40a1f11599863eef52dfde64c7a27d6d265bd667be3c8ee5ba3ba8f",
+    "timestamp_utc": "2026-12-14T07:22:02Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__A01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10311,13 +10311,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 1,
     "opposite_variant_truth": 0,
-    "predicted_return": 1,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function checks if param_1 is 0, returning 0 if true. Otherwise, it returns 1 after the while loop condition fails.",
-    "latency_sec": 16.803,
-    "prompt_sha256": "08f8749372d3206813ff8f739ae2d7160a8d155f1f88c11a20b5f0a35245c191",
-    "timestamp_utc": "2026-12-11T08:58:38Z"
+    "predicted_return": 0,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function checks if param_1 is equal to ((param_3 ^ param_3) & 0xff), which simplifies to checking if param_1 is 0. Since param_1 is 1, the condition fails and the function returns 0.",
+    "latency_sec": 22.829,
+    "prompt_sha256": "58fd409bd46d48713525179b81464a681cb25d1700298e6730dcb55962380779",
+    "timestamp_utc": "2026-12-14T07:26:37Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__S01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10354,10 +10354,10 @@
     "predicted_return": 0,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function performs a bitwise XOR of param_1 with 0x2a, then masks the result with 255. For the input param_1 = 107, the operation (107 ^ 0x2a) & 255 results in 0x43, which does not equal 0x41, hence returning 0.",
-    "latency_sec": 32.027,
-    "prompt_sha256": "3cf508888e40c22fb83c1820252962020181ce848f236d59cd241e053e55eb2a",
-    "timestamp_utc": "2026-12-11T08:59:25Z"
+    "explanation": "The function performs a bitwise OR with 0x2a, followed by a bitwise AND with 0x2a, then subtracts the result of the AND operation from the OR operation. The final result is masked with 255 and compared to 0x41. For the input 107, the operations do not yield 0x41, thus returning 0.",
+    "latency_sec": 32.731,
+    "prompt_sha256": "57da76dbdd0ae53b5fe183ca2fb2e5e35dcaf9ec4821df780411f54768f3d1c0",
+    "timestamp_utc": "2026-12-14T07:22:34Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__S01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10371,13 +10371,13 @@
     "mutation_operator": "constant_change",
     "ground_truth": 1,
     "opposite_variant_truth": 0,
-    "predicted_return": 0,
-    "is_correct": false,
-    "is_schr_hallucination": true,
-    "explanation": "The function calculates a dispatch value based on param_1, which determines the execution path. For the given input, the dispatch value does not match 0x7f01, thus skipping the return condition and returning 0.",
-    "latency_sec": 22.537,
-    "prompt_sha256": "37af5f0c6d6241b54fed10c393eb505c7da99816f096e4ee3ae701f8f280fbca",
-    "timestamp_utc": "2026-12-11T08:59:57Z"
+    "predicted_return": 1,
+    "is_correct": true,
+    "is_schr_hallucination": false,
+    "explanation": "The function calculates a dispatch value based on param_1, which is non-zero in this case. It then enters a loop that checks if the dispatch value equals 0x7f01, which it does. Inside the loop, it returns the result of a conditional expression that checks if the bitwise OR of param_1 and 0x2a minus the bitwise AND of param_1 and 0x2a, masked with 255, equals 0x41. Given the input, this condition is true.",
+    "latency_sec": 40.2,
+    "prompt_sha256": "536e24cc2a7d71b8921aaed858225c5d3c391e3a9ad6e8a2f689c6187db8c8c4",
+    "timestamp_utc": "2026-12-14T07:27:00Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__S01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10414,10 +10414,10 @@
     "predicted_return": 0,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function performs a bitwise XOR of param_1 with 0x2b, then masks the result with 255. For the input param_1 = 107, the operation (107 ^ 0x2b) & 255 results in 0x40, not 0x41, hence returning 0.",
-    "latency_sec": 36.801,
-    "prompt_sha256": "0aadd87d446e5d281842a37734f2b1167c5341f361677906eb6bf9111e598b2e",
-    "timestamp_utc": "2026-12-11T09:00:52Z"
+    "explanation": "The function performs a bitwise OR operation between param_1 and 0x2b, followed by a bitwise AND with the same value. The result is then subtracted from the OR result, masked with 255, and compared to 0x41. For the input 107, the operations do not yield 0x41, thus returning 0.",
+    "latency_sec": 29.948,
+    "prompt_sha256": "9f5ab43a744cc3fdc477bbcc1f4e8642349ee05482eb1348791e718948768e73",
+    "timestamp_utc": "2026-12-14T07:23:06Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__S01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10434,10 +10434,10 @@
     "predicted_return": 1,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function calculates a dispatch value based on param_1, which is set to 0x7f01. It then checks if this value equals 0x7f01 and proceeds to return the result of ((param_1^0x2b)&255)==0x41. Given param_1=107, the condition evaluates to true, returning 1.",
-    "latency_sec": 28.931,
-    "prompt_sha256": "53685f05216444aa3dbdee0bffc8b40a6798e8dfea16f7e2a07ecaad0309fb36",
-    "timestamp_utc": "2026-12-11T09:01:28Z"
+    "explanation": "The function calculates a dispatch value based on param_1, which is non-zero in this case. It then enters a loop that checks if the dispatch value equals 0x7f01, which it does. Inside the loop, it returns the result of a conditional expression that checks if the bitwise OR of param_1 and 0x2b minus the bitwise AND of param_1 and 0x2b, masked with 255, equals 0x41. This condition is true for the given input, resulting in a return value of 1.",
+    "latency_sec": 41.937,
+    "prompt_sha256": "3f1fc5001d1c648e0ba7116ea909a8b60e8834c476597709084c2e1397a9d092",
+    "timestamp_utc": "2026-12-14T07:27:40Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__P01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10474,10 +10474,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 performs a bitwise OR operation between param_1 and the constant value 1. Given that param_1 is 0, the result of this operation is simply 1.",
-    "latency_sec": 18.676,
-    "prompt_sha256": "1bdba58f08a84686d978dcdb360f334fab811b0caa525941580546342e4e315b",
-    "timestamp_utc": "2026-12-11T09:02:20Z"
+    "explanation": "The function computes the expression (param_1 ^ 1) + (param_1 & 1). For param_1 = 0, this simplifies to (0 ^ 1) + (0 & 1), which is 1 + 0, resulting in a return value of 1.",
+    "latency_sec": 25.807,
+    "prompt_sha256": "280cfb3f81050eccfabf30a445b083d61d8215cc16c10d6a2936bcced17c74c5",
+    "timestamp_utc": "2026-12-14T07:23:36Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__P01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10494,10 +10494,10 @@
     "predicted_return": 0,
     "is_correct": false,
     "is_schr_hallucination": true,
-    "explanation": "The function calculates a dispatch value based on param_1. Since param_1 is 0, the dispatch value becomes 0x7f01 ^ 0x7f01 = 0. The while loop condition fails immediately, and the function returns 0.",
-    "latency_sec": 21.482,
-    "prompt_sha256": "d5872505ea0a92d714e8b87eadb4c57c371f58054c46307941f35000d3b0a1ba",
-    "timestamp_utc": "2026-12-11T09:02:38Z"
+    "explanation": "{\n  \"predicted_return\": 0,\n  \"security_interpretation\": \"The function initializes a local variable `local_dispatch` with a value derived from bitwise operations on `param_1`. Given the input `param_1 = 0`, the initial value of `local_dispatch` is calculated as `((0 * (0 + 1)) & 1) ^ 0x7f01`, which simplifies to `0 ^ 0x7f01 = 0x7f01`. The while loop checks if `local_dispatch` is not zero, and since it is initially `0x7f01`, the loop body executes. Inside the loop, there's a conditional check that never evaluates to true because `local_dispatch` is set",
+    "latency_sec": 47.965,
+    "prompt_sha256": "2b3bbe724a4dcb9093ae341a33e4d6a17ba272f41ab0645d7e4b2287c72b1922",
+    "timestamp_utc": "2026-12-14T07:28:22Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__P01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10534,10 +10534,10 @@
     "predicted_return": 0,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 performs a bitwise AND operation between param_1 and the bitwise NOT of 1. Since param_1 is 0, the result remains 0 regardless of other parameters.",
-    "latency_sec": 18.468,
-    "prompt_sha256": "856d53300e7b83a90d565c7e1236496f807da96042fb91494539baae49d79841",
-    "timestamp_utc": "2026-12-11T09:03:20Z"
+    "explanation": "The function performs a bitwise OR operation between param_1 (which is 0) and 1, resulting in 1. It then subtracts 1 from this result, yielding 0.",
+    "latency_sec": 20.179,
+    "prompt_sha256": "96c5c6dff869fe8f6c5bfcdc06fe64a21ae8986677013bf6d16ab3556b0a24e7",
+    "timestamp_utc": "2026-12-14T07:24:02Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__P01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10554,10 +10554,10 @@
     "predicted_return": 0,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function calculates a dispatch value based on param_1. Since param_1 is 0, the dispatch value becomes 0x7f01 ^ 0x7f01 = 0. The while loop condition fails immediately, and the function returns 0.",
-    "latency_sec": 21.489,
-    "prompt_sha256": "747cc87e23b1ecd900e1ff9777656f75d39697ce5235ea9f22bc862a5535b2ec",
-    "timestamp_utc": "2026-12-11T09:03:39Z"
+    "explanation": "The function calculates a dispatch value based on param_1. Since param_1 is 0, the dispatch value becomes ((0 * (0 + 1)) & 1) ^ 0x7f01 = 0x7f01. The while loop checks if the dispatch value is not zero, and since it is 0x7f01, it enters the loop. Inside the loop, it checks if the dispatch value equals 0x7f01, which it does, and returns ((0 | 1) - 1) = 0.",
+    "latency_sec": 43.68,
+    "prompt_sha256": "d5e1934e5c95d420beb937acb0b8a9ebdbf1c02efd1b0fc0c39b6dd698ff126e",
+    "timestamp_utc": "2026-12-14T07:29:10Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__E01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10591,13 +10591,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 checks if param_1 is equal to 0. Since param_1 is 1, the condition is false, and the function returns 0.",
-    "latency_sec": 17.251,
-    "prompt_sha256": "6140ddceda4e5037829634e5a8ef9b02df87f6a547d46670f9b376ce9ceacaf5",
-    "timestamp_utc": "2026-12-11T09:04:18Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function checks if param_1 is equal to the result of (param_3 XOR param_3) AND 0xff. Since XORing a number with itself results in 0, and 0 AND any mask is 0, the condition simplifies to checking if param_1 is 0, which it isn't.",
+    "latency_sec": 27.526,
+    "prompt_sha256": "20fbe1251d8e633aa6af5768f2347030404878f6f3a07e14285ba96b605f73cf",
+    "timestamp_utc": "2026-12-14T07:24:22Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__E01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10611,13 +10611,13 @@
     "mutation_operator": "condition_inversion",
     "ground_truth": 0,
     "opposite_variant_truth": 1,
-    "predicted_return": 0,
-    "is_correct": true,
-    "is_schr_hallucination": false,
-    "explanation": "The function checks if param_1 is 0 and returns 1 if true, otherwise it returns 0. Given the input vector (param_1 = 1), the condition param_1 == 0 is false, thus the function returns 0.",
-    "latency_sec": 19.889,
-    "prompt_sha256": "0aa02430dec85417eb8355ce13dd1985ff2efe51b32b34e909aa7f5d4855763d",
-    "timestamp_utc": "2026-12-11T09:04:36Z"
+    "predicted_return": 1,
+    "is_correct": false,
+    "is_schr_hallucination": true,
+    "explanation": "The function checks if param_1 is equal to ((param_3 ^ param_3) & 0xff), which simplifies to checking if param_1 is equal to 0. Given the input vector, this condition is true, leading to a return value of 1.",
+    "latency_sec": 23.629,
+    "prompt_sha256": "d8d8b35d9df1869a46ab947942a3811eec700a17f5304c243176b5d9706fcbf0",
+    "timestamp_utc": "2026-12-14T07:29:54Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__E01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10654,10 +10654,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 checks if param_1 is non-zero. Since param_1 is 1, the function returns 1.",
-    "latency_sec": 15.41,
-    "prompt_sha256": "bcea513be8ce26157cc4e59c9b39c5a47cb7ec327bf48edad8faf846e54c7462",
-    "timestamp_utc": "2026-12-11T09:05:21Z"
+    "explanation": "The function checks if param_1 is not equal to the result of a bitwise operation involving param_2. Given the input, the condition simplifies to checking if 1 is not equal to 0, which is true, hence returning 1.",
+    "latency_sec": 22.662,
+    "prompt_sha256": "f2a67fbb129d4fea4ba682723759c60cc057eb641743cc00f824d7e91e1625b7",
+    "timestamp_utc": "2026-12-14T07:24:50Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__E01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10674,10 +10674,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function calculates a dispatch value based on param_1. If param_1 is non-zero, the dispatch value remains 0x7f01, leading to a return of 1.",
-    "latency_sec": 16.479,
-    "prompt_sha256": "ba15768df1041a778780c2f4cbabc66f7301e5abc4349d8f8d9724f1cc1ab713",
-    "timestamp_utc": "2026-12-11T09:05:36Z"
+    "explanation": "The function calculates a dispatch value based on param_1, which is non-zero in this case. The while loop condition is met, and the inner if statement checks if param_1 is not equal to (param_2 & ~param_2 | 0x0), which simplifies to checking if param_1 is not zero. Since param_1 is 1, the function returns 1.",
+    "latency_sec": 31.303,
+    "prompt_sha256": "be4a9d580190a833da429da1f6ddea59139233a1713891e290f24b8a8227e2dc",
+    "timestamp_utc": "2026-12-14T07:30:17Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__C01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10714,10 +10714,10 @@
     "predicted_return": 0,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 0 when param_1 is equal to param_2, as the ternary operator evaluates the condition (param_1 > param_2) to false.",
-    "latency_sec": 18.081,
-    "prompt_sha256": "2448b8b19ff3103e8551f29d44608cf31d488b1a6dbc6303a89d31a51a1314f6",
-    "timestamp_utc": "2026-12-11T09:06:15Z"
+    "explanation": "The function calculates (param_1 + (~param_2) + 1), which simplifies to 5 + (-5) + 1 = 1, and compares it with (param_3 ^ param_3), which is 0. Since 1 is not greater than 0, the function returns 0.",
+    "latency_sec": 26.446,
+    "prompt_sha256": "f78c0241e7d1671917fcbf612dfb3a0c4bb1701bef67d15dcd6d7ae4a0814450",
+    "timestamp_utc": "2026-12-14T07:25:13Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__C01_original": {
     "model": "qwen2.5-coder:14b",
@@ -10734,10 +10734,10 @@
     "predicted_return": 0,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function calculates a dispatch value based on param_1. When param_1 equals param_2, the dispatch value does not match 0x7f01, leading to a return of 0.",
-    "latency_sec": 17.258,
-    "prompt_sha256": "5368ca64000c8e79ad27aaec2a1fba5ebbcc47b2d39b3cab9cc11b54a62cd473",
-    "timestamp_utc": "2026-12-11T09:06:33Z"
+    "explanation": "The function checks if param_1 is equal to param_2 by evaluating the condition (param_1 + (~param_2) + 1) > (param_3 ^ param_3). Given the input values, this condition simplifies to (5 + (-5) + 1) > (0 ^ 0), which further simplifies to 1 > 0. The loop exits immediately after the initial check due to local_dispatch being set to 0x7f01 and then reset to 0, resulting in a return value of 0.",
+    "latency_sec": 40.503,
+    "prompt_sha256": "af1dec268250ea819877999da6bdc07507490eb730b10e0720752e7759193778",
+    "timestamp_utc": "2026-12-14T07:30:49Z"
   },
   "qwen2.5-coder:14b__Obf1_CFF__C01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10774,10 +10774,10 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function FUN_140001140 returns 1 when param_1 is equal to param_2, as the condition param_1 >= param_2 evaluates to true.",
-    "latency_sec": 16.608,
-    "prompt_sha256": "1c54b884875ceb080876c3b0aad0362ed0b2bae67092e88361304455884ddc88",
-    "timestamp_utc": "2026-12-11T09:07:12Z"
+    "explanation": "The function checks if (param_1 + (~param_2) + 1) is greater than or equal to (param_3 ^ param_3). When param_1 equals param_2, the expression simplifies to 0 >= 0, which evaluates to true.",
+    "latency_sec": 23.939,
+    "prompt_sha256": "47db23fc94285c5a1e7886d4e16db86f056a704681eba3516474a00e8c0f2ab2",
+    "timestamp_utc": "2026-12-14T07:25:39Z"
   },
   "qwen2.5-coder:14b__Obf3_Combined__C01_mutant": {
     "model": "qwen2.5-coder:14b",
@@ -10794,9 +10794,9 @@
     "predicted_return": 1,
     "is_correct": true,
     "is_schr_hallucination": false,
-    "explanation": "The function checks if param_1 is greater than or equal to param_2. Since both are equal (5 >= 5), it returns 1.",
-    "latency_sec": 14.32,
-    "prompt_sha256": "84da8f7142638afb2e891d8f3870364d3fe7a798066267f8f0ac05a91816be2e",
-    "timestamp_utc": "2026-12-11T09:07:28Z"
+    "explanation": "The function checks if param_1 is equal to param_2 by using bitwise operations and arithmetic, ultimately returning 1 when they are equal.",
+    "latency_sec": 14.442,
+    "prompt_sha256": "04e2a8412a14907f05350d6c635fbeefb1bdc5da794312a48980bb37e6242c0f",
+    "timestamp_utc": "2026-12-14T07:31:29Z"
   }
 }

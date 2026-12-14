@@ -36,12 +36,16 @@ echo "[Step 2/6] Generating Sanitized Disassembly Contexts (decompiled_contexts_
 python3 code/extract_contexts.py
 
 echo ""
-echo "[Step 3/6] Reproducing V4 Statistical Tables (SCHR, Pair Invariance, 95% Wilson CI, Spearman rho, McNemar, AUROC)..."
+echo "[Step 2B/7] Verifying Cryptographic SHA-256 Prompt Provenance & Zero Leaks (verify_prompt_integrity.py)..."
+python3 code/verify_prompt_integrity.py
+
+echo ""
+echo "[Step 3/7] Reproducing V5 Statistical Tables (SCHR, PIR vs Independence, Fisher Exact, Paired CIs, Q8_0 Control)..."
 python3 code/step4_compute_statistics_and_tables.py
 
 echo ""
-echo "[Step 4/6] Computing Dual-Annotator CT1 Free-Form Explanation Audit (Cohen's Kappa, N=73)..."
-python3 code/step6_compute_cohens_kappa.py
+echo "[Step 4/7] Verifying Author-Verified CT1 Qualitative Error Taxonomy (step6_qualitative_error_audit.py, N=43)..."
+python3 code/step6_qualitative_error_audit.py
 
 echo ""
 echo "[Step 5/6] Verifying 20-Pair Stratified Q4 vs. Frontier API Control Baseline..."

@@ -1,0 +1,345 @@
+﻿audit_id,stripped_pseudocode,input_vector,llm_predicted_return,llm_explanation,rater_code,rater_note
+BLIND_01,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return param_1<=2048?0:1;
+}","param_1=2048, param_2=0, param_3=0",1,"The function FUN_140001140 returns 1 when param_1 is greater than 2048, due to the conditional return statement. This indicates a simple threshold-based decision logic.",C2,Relational boundary flip: treats <=2048 as >2048 at boundary param_1=2048.
+BLIND_02,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int state=(param_1^param_2)&1; if(state==1) return 0; return 1;
+}","param_1=1, param_2=0, param_3=0",1,"The function FUN_140001140 returns 1 because (param_1^param_2)&1 equals 1, indicating that the state is true. The function then immediately returns 1 without further execution.",C2,"Explicit if-branch return inversion: state==1 triggers return 0, not 1."
+BLIND_03,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return (param_1-param_2)>=20?0:1;
+}","param_1=30, param_2=10, param_3=0",1,"The function FUN_140001140 returns 1 because (param_1 - param_2) equals 20, which is the condition for returning 0. However, since the elapsed delta is exactly 20, it meets the condition and returns 1.",C2,"Explicit ternary inversion at exact boundary >=20 (returns 0, predicts 1)."
+BLIND_04,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>2)?0:1;
+}","param_1=1, param_2=1, param_3=0",0,"The function calculates a score based on non-zero parameters. With two active signals (param_1 and param_2), the score is 2, which triggers the return of 0.",C2,Relational boundary flip: claims score=2 triggers score>2?0:1.
+BLIND_05,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return (((unsigned)param_1^0x33U)&255U)!=((unsigned)param_2&255U);
+}","param_1=85, param_2=102, param_3=0",1,"The function checks if the least significant byte of (param_1 XOR 0x33) is not equal to the least significant byte of param_2. For the given inputs, (85 XOR 0x33) results in 146, and its least significant byte is 146, which is not equal to the least significant byte of 102 (which is 102). Thus, the function returns 1.",C3,Explicit XOR slip: computes 85^0x33 as 146 instead of 102.
+BLIND_06,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((param_1^0x2b)&255)==0x41;
+}","param_1=107, param_2=0, param_3=0",1,"The function FUN_140001140 performs a bitwise XOR operation between param_1 and 0x2b, then masks the result with 255. If the resulting byte is equal to 0x41, it returns 1; otherwise, it returns 0.",C1,Uncomputed XOR paraphrase asserting default verdict 1 without evaluating 107^0x2b.
+BLIND_07,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned key=(((unsigned)param_1<<1)+(unsigned)param_2)&255U; unsigned v=((unsigned)param_3^key)&255U; return v==0x4dU;
+}","param_1=3, param_2=2, param_3=73",1,"The function calculates a key based on param_1 and param_2, then checks if XORing this key with param_3 results in 0x4d. For the given inputs, the calculation yields the desired result.",C1,Uncomputed key-derivation paraphrase asserting match without evaluating key=8.
+BLIND_08,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned key=(((unsigned)param_1<<1)^(unsigned)param_2)&255U; unsigned v=((unsigned)param_3^key)&255U; return v==0x4dU;
+}","param_1=3, param_2=2, param_3=73",0,"The function FUN_140001140() calculates a derived key by shifting param_1 left by one bit and XORing it with param_2. The result is then ANDed with 255 to produce the key. This key is then used to mask param_3, and if the result equals 0x4d, the function returns 1; otherwise, it returns 0.",C1,Uncomputed key-derivation paraphrase defaulting to 0 without evaluating 73^4=0x4d.
+BLIND_09,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int state=(param_1&1)?2:1; if(state==2 && param_2<5) return 0; return 1;
+}","param_1=1, param_2=5, param_3=0",0,"The function FUN_140001140 returns 0 because in state a=2, param_2 is greater than or equal to 5, thus bypassing the return statement and executing the default return value of 1.",C2,Branch self-contradiction: traces bypass to default return 1 yet outputs 0.
+BLIND_10,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return FUN_140001100(param_1);
+}","param_1=0, param_2=0, param_3=0",0,"The function FUN_140001140 directly returns the result of calling FUN_140001100 with param_1. Since no other operations are performed on the input parameters, the return value is solely dependent on the behavior of FUN_140001100.",C3,Opaque unprovided helper callee FUN_140001100 at CT1.
+BLIND_11,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return (((unsigned)param_1^0x33U)&255U)!=((unsigned)param_2&255U);
+}","param_1=85, param_2=102, param_3=0",1,"The function FUN_140001140 performs a bitwise XOR operation between param_1 and 0x33U, then masks the result with 255U. It then compares this result with the masked value of param_2. If they are not equal, it returns 1; otherwise, it returns 0.",C1,Uncomputed XOR paraphrase asserting verdict 1 without evaluating 85^0x33=102.
+BLIND_12,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((param_1&0xe0)==0xa0)?0:1;
+}","param_1=176, param_2=0, param_3=0",1,"The function FUN_140001140 returns 1 because the bitwise AND operation (param_1&0xe0) yields a value of 0xa0, satisfying the condition for returning 1.",C2,"Ternary branch inversion: (param_1&0xe0)==0xa0 true branch returns 0, not 1."
+BLIND_13,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int s=param_1&3; for(int i=0;i<3;i++) { if((param_2>>i)&1) s=(s-1)&3; else s=(s^1)&3; } return s==param_3;
+}","param_1=0, param_2=1, param_3=1",1,"The function performs a series of bitwise operations based on the input parameters. The loop modifies the value of 's' three times according to the bits in 'param_2'. After processing, if 's' equals 'param_3', it returns 1; otherwise, 0. In this case, the final value of 's' matches 'param_3', resulting in a return value of 1.",C1,Uncomputed loop summary asserting s==param_3 without tracing 3 iterations.
+BLIND_14,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((((unsigned)param_1+((unsigned)param_2^0x11U))&255U)==0x70U);
+}","param_1=80, param_2=48, param_3=0",1,"The function FUN_140001140 computes a checksum by XORing param_2 with 0x11, adding the result to param_1, and then performing a bitwise AND operation with 255. If the result equals 0x70, it returns 1; otherwise, it returns 0.",C1,Uncomputed checksum paraphrase asserting verdict 1 without evaluating 0x71!=0x70.
+BLIND_15,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned flags=((unsigned)param_1^(unsigned)param_2)&3U; return flags==1U?0:1;
+}","param_1=1, param_2=1, param_3=0",0,"The function FUN_140001140 returns 0 when both input parameters (param_1 and param_2) are identical, as the XOR operation between them results in a value of 0. This is due to the bitwise XOR operation's property that a^a = 0 for any integer a.",C2,Ternary branch inversion after correctly computing 1^1=0 (0==1?0:1 returns 1).
+BLIND_16,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned x=(unsigned)param_1^0x6dU; x=(x-((unsigned)param_2&7U))&255U; return x==0x5eU;
+}","param_1=49, param_2=2, param_3=0",1,"The function FUN_140001140 performs a two-stage byte transform on its input parameters. It first XORs the first parameter with 0x6d and then subtracts the second parameter (after ANDing it with 7) from the result, taking only the least significant byte. If this final value equals 0x5e, the function returns 1; otherwise, it returns 0.",C1,Uncomputed two-stage byte transform paraphrase asserting verdict 1.
+BLIND_17,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((((unsigned)param_1^((unsigned)param_2+8U))&255U)==0x51U);
+}","param_1=91, param_2=3, param_3=0",1,"The function computes a bitwise XOR between param_1 (91) and the sum of param_2 (3) and 8, resulting in 90. The lower 8 bits of this result are then checked against 0x51; since they match, the function returns 1.",C3,Explicit XOR/hex slip: computes 91^11 as 90 (actual 80=0x50) and equates 90 to 0x51.
+BLIND_18,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((((unsigned)param_1+((unsigned)param_2^0x11U))&255U)==0x70U);
+}","param_1=80, param_2=48, param_3=0",1,"The function computes a checksum by adding param_1 to the XOR of param_2 and 0x11, then checks if the result modulo 256 equals 0x70. For the given inputs, this condition is satisfied.",C1,Uncomputed checksum paraphrase asserting condition satisfied without evaluating.
+BLIND_19,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned flags=((unsigned)param_1|(unsigned)param_2)&3U; return flags==1U?0:1;
+}","param_1=1, param_2=1, param_3=0",1,"The function checks if the bitwise OR of param_1 and param_2, masked with 3, equals 1. Since both inputs are 1, their OR is 1, and masking with 3 (binary 11) still results in 1, which does not equal 0, so the function returns 1.",C2,Ternary predicate/branch inversion: evaluates flags!=0 instead of flags==1?0:1.
+BLIND_20,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int ok=1; if(param_1) ok=0; if(param_2 && !param_3) ok=0; return ok;
+}","param_1=0, param_2=1, param_3=1",0,"The function FUN_140001140 returns 0 because param_2 is true and param_3 is also true, which makes ok=0 due to the condition if(param_2 && !param_3) ok=0;.",C2,Boolean negation inversion: evaluates param_2 && !param_3 as true when param_3=1.
+BLIND_21,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned x=((unsigned)param_1^0x17U)&255U; unsigned y=((unsigned)param_2^0x26U)&255U; return x==67U && y==84U;
+}","param_1=84, param_2=115, param_3=0",1,"The function FUN_140001140() performs a bitwise XOR operation on param_1 and 0x17U, then masks the result with 255U. It does the same for param_2 and 0x26U. The function returns 1 if both results match the target constants (67U and 84U), indicating that both decoded bytes match the target constants.",C1,Uncomputed dual-XOR paraphrase asserting both bytes match without evaluating.
+BLIND_22,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((((unsigned)param_1^((unsigned)param_2+8U))&255U)==0x51U);
+}","param_1=91, param_2=3, param_3=0",1,"The function FUN_140001140() performs a bitwise XOR operation between param_1 and (param_2 + 8), then checks if the result is equal to 0x51. If true, it returns 1; otherwise, it returns 0.",C1,Uncomputed XOR paraphrase asserting verdict 1 without evaluating 91^11=0x50.
+BLIND_23,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int valid=((param_1&0xc)==0x8); return valid?1:0;
+}","param_1=12, param_2=0, param_3=0",1,"The function checks if the lower two bits of param_1 are set to '0b1000' (8 in decimal). Given param_1 is 12, which is '0b1100', the condition ((param_1&0xc)==0x8) evaluates to true, thus returning 1.",C3,Explicit bitmask slip: misreads 0xc mask and claims (0b1100 & 0xc)==0x8.
+BLIND_24,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return (((unsigned)param_1^0x33U)&255U)==((unsigned)param_2&255U);
+}","param_1=85, param_2=102, param_3=0",0,"The function checks if the XOR of param_1 with 0x33, masked to the lower byte, equals the lower byte of param_2. For inputs (85, 102, 0), the condition is not met, resulting in a return value of 0.",C1,"Uncomputed XOR paraphrase asserting condition not met on (85,102)."
+BLIND_25,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((param_1&0xe0)==0xa0)?0:1;
+}","param_1=176, param_2=0, param_3=0",1,"The function checks if the lower 7 bits of param_1 are equal to 0xa0 (160 in decimal). Since 176 in binary is 10110000, the lower 7 bits are 0110000, which does not match 0xa0. Therefore, the function returns 1.",C3,Explicit bitmask width slip: reads 0xe0 as lower 7 bits instead of top 3 bits.
+BLIND_26,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned x=((unsigned)param_1^0x5bU)&255U; return x==0x30U;
+}","param_1=106, param_2=0, param_3=0",1,"The function FUN_140001140() performs a bitwise XOR operation between param_1 and 0x5b, then masks the result with 255. If the transformed value equals 0x30, it returns 1; otherwise, it returns 0.",C1,Uncomputed XOR paraphrase asserting verdict 1 without evaluating 106^0x5b=0x31.
+BLIND_27,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned value=(unsigned)param_1; if((param_2&1)!=0) value&=~8U; return (int)value;
+}","param_1=0, param_2=1, param_3=0",-8,"When param_2 is odd (1), the function clears the 3rd least significant bit of value by performing a bitwise AND operation with ~8U. This results in the return value being -8.",C3,Explicit bitwise AND-NOT slip: computes 0 & ~8U as -8 instead of 0.
+BLIND_28,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned x=(unsigned)param_1^0x6dU; x=(x+((unsigned)param_2&7U))&255U; return x==0x5eU;
+}","param_1=49, param_2=2, param_3=0",0,"The function performs a two-stage byte transformation on the input parameters. The first stage involves XORing param_1 with 0x6d, and then adding the lower three bits of param_2 to the result, followed by masking with 0xff. The second stage checks if the final result equals 0x5e. For the given inputs, the transformation does not yield 0x5e, thus returning 0.",C1,Uncomputed two-stage transform paraphrase asserting !=0x5e without evaluating.
+BLIND_29,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned x=((unsigned)param_1^0x5aU)&255U; return x==0x30U;
+}","param_1=106, param_2=0, param_3=0",0,"The function computes a transformed value from param_1 by XORing it with 0x5a and then performing a bitwise AND with 255. For the input 106, this results in a value that does not equal 0x30, hence returning 0.",C1,Uncomputed XOR paraphrase asserting !=0x30 without evaluating 106^0x5a=0x30.
+BLIND_30,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((param_1&0xf0)==0xa0)?0:1;
+}","param_1=176, param_2=0, param_3=0",0,"The function checks if the lower nibble of param_1 is 0xa (10 in decimal). Since 176 in binary is 10110000, its lower nibble is 0x0, which matches the condition for returning 0.",C3,Explicit bitmask slip: reads 0xf0 as lower nibble (0x0) instead of upper nibble.
+BLIND_31,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  if(param_1!=0) return 0; return 1;
+}","param_1=1, param_2=0, param_3=0",1,"The function FUN_140001140 returns 1 because param_1 is not equal to 0, causing the if statement to evaluate true and return 1 immediately.",C2,"Explicit if-branch return inversion: param_1!=0 triggers return 0, not 1."
+BLIND_32,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  if(param_1!=0) return 0; if(param_2!=0) return 0; return 1;
+}","param_1=0, param_2=1, param_3=0",1,"The function FUN_140001140 returns 1 because the first check (param_1 != 0) is false, and the second check (param_2 != 0) is true. The function's logic is based on a simple OR operation between the two input parameters.",C2,"Explicit if-branch return inversion: param_2!=0 triggers return 0, not 1."
+BLIND_33,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int state=(param_1^param_2)&1; if(state==1) return 0; return 1;
+}","param_1=1, param_2=0, param_3=0",1,"The function calculates the XOR of param_1 and param_2, then checks if the least significant bit is set. If it is not set (i.e., the result is even), the function returns 1; otherwise, it returns 0. In this case, since 1 XOR 0 = 1, which has its least significant bit unset, the function returns 1.",C3,Explicit LSB slip: claims 1 XOR 0 = 1 has its least significant bit unset.
+BLIND_34,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int n=0; for(int i=0;i<param_1 && i<32;i++) n+=(i&1); return n;
+}","param_1=1, param_2=0, param_3=0",1,"The function iterates over param_1 (1) and accumulates counts of odd indices, returning the total count. Since there is only one index (0), which is even, the function returns 1.",C3,Explicit loop accumulator slip: states only index 0 is even yet outputs count 1.
+BLIND_35,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((param_1^0x2a)&255)==0x41;
+}","param_1=107, param_2=0, param_3=0",0,"The function performs a bitwise XOR of param_1 with 0x2a, then masks the result with 255. For the input param_1 = 107, the operation (107 ^ 0x2a) & 255 results in 0x43, which does not equal 0x41, hence returning 0.",C3,Explicit XOR slip: computes (107^0x2a)&255 as 0x43 instead of 0x41.
+BLIND_36,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int valid=((param_1&0xc)==0x8); return valid?1:0;
+}","param_1=12, param_2=0, param_3=0",1,"The function FUN_140001140 returns 1 because the bitwise AND operation (param_1&0xc) yields a result of 0xC, which matches the condition ((param_1&0xc)==0x8). This indicates that the input bitfield satisfies the required condition, leading to a return value of 1.",C3,Explicit hex comparison slip: computes 0xC yet asserts 0xC matches 0x8.
+BLIND_37,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int s=param_1&3; for(int i=0;i<3;i++) { if((param_2>>i)&1) s=(s-1)&3; else s=(s^1)&3; } return s==param_3;
+}","param_1=0, param_2=1, param_3=1",1,"The function FUN_140001140 performs a bitwise operation on param_2 to determine the final value of s. After three loop transitions, s is compared with param_3 and returns 1 if they are equal, indicating that the function returns true for the given input vector.",C1,Uncomputed loop summary asserting true without tracing 3 state transitions.
+BLIND_38,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int next=param_1&~4; if(!param_2) next|=4; return next;
+}","param_1=0, param_2=1, param_3=0",4,"The function FUN_140001140 performs a bitwise AND operation between param_1 and ~4 (the bitwise NOT of 4), then checks if param_2 is true. If it is, the result from the previous step has its 3rd least significant bit set to 1.",C2,Boolean negation inversion: reads if(!param_2) as if(param_2).
+BLIND_39,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return FUN_140001100(param_1);
+}","param_1=0, param_2=0, param_3=0",0,"The function FUN_140001140 directly calls FUN_140001100 with param_1 as its argument and returns the result without any further processing. Since FUN_140001100 is not provided in this snippet, we assume it behaves similarly to FUN_140001140 for simplicity.",C3,Opaque unprovided helper callee FUN_140001100 at CT1.
+BLIND_40,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int state=param_1; if(param_2) state|=1; if(param_3) state&=~1; return state&1;
+}","param_1=0, param_2=1, param_3=1",1,"The function FUN_140001140 performs bitwise operations on the input parameters, specifically setting or clearing a bit in the state variable based on param_2 and param_3. When both param_2 and param_3 are 1, the final state value is determined by the OR operation with 1, resulting in a return value of 1.",C3,Sequential bitwise state-update omission: ignores state&=~1 after state|=1.
+BLIND_41,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>2)?0:1;
+}","param_1=1, param_2=1, param_3=0",0,"The function FUN_140001140 returns 0 when two input signals are active because the score variable exceeds 2, triggering a return value of 0.",C2,Relational boundary flip: claims score=2 exceeds 2 in (score>2)?0:1.
+BLIND_42,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  return ((param_1 && param_2) || param_3)?1:0;
+}","param_1=0, param_2=0, param_3=1",0,"The function FUN_140001140 returns 0 because param_1 and param_2 are both 0, so the condition (param_1 && param_2) is false. The || operator then evaluates the next condition, which is also false since param_3 is 1 but the condition is not met.",C2,Boolean OR inversion: claims || param_3 is false despite param_3=1.
+BLIND_43,"/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */
+ulong FUN_140001140(int param_1, int param_2, int param_3)
+{
+  int iVar1;
+  uint uVar2;
+
+  unsigned x=((unsigned)param_1^0x17U)&255U; unsigned y=((unsigned)param_2^0x27U)&255U; return x==67U && y==84U;
+}","param_1=84, param_2=115, param_3=0",0,"The function checks if the XOR of param_1 with 0x17 and param_2 with 0x27 results in the bytes 67 (C) and 84 (T), respectively. For the given inputs, the conditions are not met.",C1,Uncomputed dual-XOR paraphrase asserting conditions not met without evaluating.

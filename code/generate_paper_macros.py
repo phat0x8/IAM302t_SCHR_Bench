@@ -32,7 +32,7 @@ def main():
     log_path = Path(args.log_file)
     mcq_path = root / "results" / "benchmark_mcq_logs.json"
     manifest_path = root / "dataset" / "SCHR_Bench_C_Functions" / "ground_truth_manifest.json"
-    kappa_path = root / "results" / "human_annotation_cohens_kappa.json"
+    qual_path = root / "results" / "qualitative_error_taxonomy_43.json"
     ablation_path = root / "results" / "fp16_api_subset_ablation.json"
 
     metrics, _ = compute_all_metrics(log_path, mcq_path, manifest_path)
@@ -68,6 +68,11 @@ def main():
             macros[f"{pfx}PairAccCnt"] = f"{c['both_ok_cnt']}/40"
             macros[f"{pfx}PairInvPct"] = fmt_pct(c["pair_invariance_pct"])
             macros[f"{pfx}PairInvCnt"] = f"{c['pair_invariance_cnt']}/40"
+            macros[f"{pfx}ExpPirPct"] = fmt_pct(c["exp_pir_pct"])
+            macros[f"{pfx}ExpOneSided"] = f"{c['exp_one_sided_cnt']:.1f}"
+            macros[f"{pfx}ExpBothErr"] = f"{c['exp_both_err_cnt']:.2f}"
+            macros[f"{pfx}FisherPOne"] = f"{c['fisher_exact_p1']:.4f}"
+            macros[f"{pfx}FisherPTwo"] = f"{c['fisher_exact_p2']:.4f}"
             macros[f"{pfx}OrigOnlyErr"] = str(c["orig_only_err_cnt"])
             macros[f"{pfx}MutOnlyErr"] = str(c["mut_only_err_cnt"])
             macros[f"{pfx}BothErr"] = str(c["both_err_cnt"])
@@ -112,6 +117,54 @@ def main():
         macros["McNemarMinP"] = f"{min(all_mcnemar_p):.4f}"
         macros["McNemarPRange"] = f"[{min(all_mcnemar_p):.4f}, {max(all_mcnemar_p):.4f}]"
 
+    # Parse & truncation audit macros
+    pa = metrics.get("parse_audit", {})
+    macros["LOneTotalRuns"] = str(pa.get("total_logged_runs", 540))
+    macros["LOneSentinelCnt"] = str(pa.get("unparseable_return_sentinels", 0))
+    macros["LOneTruncCnt"] = str(pa.get("truncated_explanations_160tok", 0))
+
+    # Difficulty gradient macros (CT1)
+    for m_id, m_pre in MODEL_WORD.items():
+        dm = metrics.get("difficulty_matrix", {}).get(m_id, {}).get("CT1", {})
+        if dm:
+            macros[f"{m_pre}EasySchr"] = fmt_pct(dm["easy"]["pct"])
+            macros[f"{m_pre}MedSchr"] = fmt_pct(dm["medium"]["pct"])
+            macros[f"{m_pre}TrickySchr"] = fmt_pct(dm["tricky"]["pct"])
+
+    # Layer 1 McNemar paired difference CI macros
+    for m_id, m_pre in MODEL_WORD.items():
+        mc_m = metrics["layer1_mcnemar"].get(m_id, {})
+        for comp_t, t_pre in (("CT2", "CTTwo"), ("CT3", "CTThree")):
+            k = f"CT1_vs_{comp_t}"
+            if k in mc_m:
+                r = mc_m[k]
+                macros[f"{m_pre}{t_pre}DeltaPp"] = f"{r['delta_pp']:+.2f}"
+                macros[f"{m_pre}{t_pre}DeltaCi"] = f"[{r['ci_low_pp']:+.2f}, {r['ci_high_pp']:+.2f}]"
+                macros[f"{m_pre}{t_pre}McNemarP"] = f"{r['p_val']:.4f}"
+
+    # Q8_0 Quantization Control Ablation macros (when available)
+    q8 = metrics.get("quantization_ablation_q8", {})
+    if q8:
+        macros["LlamaQEightErrors"] = str(q8["n_err"])
+        macros["LlamaQEightSchr"] = fmt_pct(q8["schr_pct"])
+        macros["LlamaQEightCi"] = f"[{q8['ci_low']:.1f}\\%, {q8['ci_high']:.1f}\\%]"
+        macros["LlamaQEightOrigErrPct"] = fmt_pct(q8["orig_err_pct"])
+        macros["LlamaQEightMutErrPct"] = fmt_pct(q8["mut_err_pct"])
+        macros["LlamaQEightPairAccPct"] = fmt_pct(q8["pair_acc_pct"])
+        macros["LlamaQEightPairAccCnt"] = f"{q8['both_ok_cnt']}/40"
+        macros["LlamaQEightPairInvPct"] = fmt_pct(q8["pair_invariance_pct"])
+        macros["LlamaQEightPairInvCnt"] = f"{q8['pair_invariance_cnt']}/40"
+        macros["LlamaQEightExpPirPct"] = fmt_pct(q8["exp_pir_pct"])
+        macros["LlamaQEightFisherP"] = f"{q8['fisher_exact_p1']:.4f}"
+        macros["LlamaQEightLatency"] = f"{q8['mean_latency_sec']:.2f}s"
+        macros["LlamaQEightVsQFourDelta"] = f"{q8['vs_q4_delta_pp']:+.2f}"
+        macros["LlamaQEightVsQFourCi"] = f"[{q8['vs_q4_ci_low_pp']:+.2f}, {q8['vs_q4_ci_high_pp']:+.2f}]"
+        macros["LlamaQEightVsQFourP"] = f"{q8['vs_q4_mcnemar_p']:.4f}"
+        macros["LlamaQEightVsQFourBC"] = f"b={q8['vs_q4_b_fixed']}, c={q8['vs_q4_c_regressed']}"
+        macros["TotalLoggedEvals"] = "1,100"
+    else:
+        macros["TotalLoggedEvals"] = "1,020"
+
     # Layer 1 vs Layer 2 Item-Level Concordance macros
     for m_id, m_pre in MODEL_WORD.items():
         conc = metrics["l1_vs_l2_concordance"].get(m_id, {})
@@ -122,37 +175,51 @@ def main():
                 macros[f"{m_pre}{t_pre}ItemAgreeCnt"] = f"{cc['agree_cnt']}/80"
                 macros[f"{m_pre}{t_pre}ItemKappa"] = f"{cc['kappa']:.3f}"
 
-    # Dual-annotator Cohen's kappa macros
-    if kappa_path.exists():
-        kdata = json.loads(kappa_path.read_text(encoding="utf-8"))
-        ov = kdata["overall_inter_rater_reliability"]
-        er = kdata["error_subset_inter_rater_reliability"]
-        macros["HumanKappaOverall"] = f"{ov['kappa']:.3f}"
-        macros["HumanKappaCi"] = f"[{ov['ci_95_bootstrap'][0]:.3f}, {ov['ci_95_bootstrap'][1]:.3f}]"
-        macros["HumanAgreePct"] = f"{ov['p_o']*100:.1f}\\%"
-        macros["HumanAgreeCnt"] = f"{ov['agreed']}/{ov['n']}"
-        macros["HumanErrorN"] = str(er["n"])
-        macros["HumanControlN"] = str(kdata["study_metadata"]["correct_control_explanations_n"])
-        macros["HumanKappaErr"] = f"{er['kappa']:.3f}"
-        macros["HumanKappaErrCi"] = f"[{er['ci_95_bootstrap'][0]:.3f}, {er['ci_95_bootstrap'][1]:.3f}]"
-        macros["HumanErrAgreePct"] = f"{er['p_o']*100:.1f}\\%"
+    # Author-verified qualitative error taxonomy macros (N=43 CT1 errors; no inter-rater kappa claimed)
+    if qual_path.exists():
+        qdata = json.loads(qual_path.read_text(encoding="utf-8"))
+        bm = qdata["breakdown_by_model"]
+        ov_bd = qdata["breakdown_overall"]
+        c1, c2, c3 = (
+            "C1_Unverified_Template_Assertion",
+            "C2_Branch_Polarity_Inversion",
+            "C3_Arithmetic_Bitmask_Slip",
+        )
+        macros["QualErrorN"] = str(ov_bd["total"])
+        for m_id, m_pre in MODEL_WORD.items():
+            if m_id in bm:
+                macros[f"Audit{m_pre}COne"] = f"{bm[m_id]['counts'][c1]} ({bm[m_id]['pcts'][c1]:.1f}\\%)"
+                macros[f"Audit{m_pre}CTwo"] = f"{bm[m_id]['counts'][c2]} ({bm[m_id]['pcts'][c2]:.1f}\\%)"
+                macros[f"Audit{m_pre}CThree"] = f"{bm[m_id]['counts'][c3]} ({bm[m_id]['pcts'][c3]:.1f}\\%)"
+        macros["AuditAllCOne"] = f"{ov_bd['counts'][c1]} ({ov_bd['pcts'][c1]:.1f}\\%)"
+        macros["AuditAllCTwo"] = f"{ov_bd['counts'][c2]} ({ov_bd['pcts'][c2]:.1f}\\%)"
+        macros["AuditAllCThree"] = f"{ov_bd['counts'][c3]} ({ov_bd['pcts'][c3]:.1f}\\%)"
+
+        t11_rows = [
+            f"\\texttt{{llama3.1:8b}} & {bm['llama3.1:8b']['total']} & {macros['AuditLlamaCOne']} & \\textbf{{{macros['AuditLlamaCTwo']}}} & {macros['AuditLlamaCThree']} \\\\",
+            f"\\texttt{{qwen2.5-coder:14b}} & {bm['qwen2.5-coder:14b']['total']} & {macros['AuditQwenCOne']} & {macros['AuditQwenCTwo']} & \\textbf{{{macros['AuditQwenCThree']}}} \\\\",
+            "\\midrule",
+            f"\\textbf{{All CT1 Errors}} & \\textbf{{{ov_bd['total']}}} & \\textbf{{{macros['AuditAllCOne']}}} & \\textbf{{{macros['AuditAllCTwo']}}} & \\textbf{{{macros['AuditAllCThree']}}} \\\\",
+        ]
+        macros["TableQualAuditBody"] = "\n".join(t11_rows)
 
     # Dynamic Table Bodies!
-    # A. Table 4: Core Layer 1 Results (including Pair Invariance Rate!)
+    # A. Table 4: Core Layer 1 Results (including Expected PIR under Independence & Fisher's Exact p!)
     t4_rows = []
     for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
         if m_id not in core:
             continue
         for t_id in ("CT1", "CT2", "CT3"):
             c = core[m_id][t_id]
+            fp_str = f"\\textbf{{{c['fisher_exact_p1']:.4f}}}" if c["fisher_exact_p1"] < 0.05 else f"{c['fisher_exact_p1']:.4f}"
             t4_rows.append(
                 f"\\texttt{{{m_id}}} & \\textbf{{{t_id}}} & {c['n_err']}/80 & "
                 f"\\textbf{{{c['schr_pct']:.1f}\\%}} [{c['ci_low']:.1f}, {c['ci_high']:.1f}] & "
                 f"{c['orig_err_pct']:.1f}\\% ({c['orig_err_cnt']}) & {c['mut_err_pct']:.1f}\\% ({c['mut_err_cnt']}) & "
                 f"\\textbf{{{c['pair_acc_pct']:.1f}\\%}} ({c['both_ok_cnt']}) & "
                 f"\\textbf{{{c['pair_invariance_pct']:.1f}\\%}} ({c['pair_invariance_cnt']}) & "
-                f"{c['bleu_err']:.3f} / {c['bleu_ok']:.3f} & "
-                f"${c['spearman_rho']:+.3f}$ (${c['spearman_p']:.3f}$) & "
+                f"{c['exp_pir_pct']:.1f}\\% & {fp_str} & "
+                f"{c['bleu_err']:.3f}/{c['bleu_ok']:.3f} & "
                 f"{c['bleu_auroc']:.3f} [{c['bleu_auroc_ci_low']:.2f}, {c['bleu_auroc_ci_high']:.2f}] & "
                 f"{c['mean_latency_sec']:.2f}s \\\\"
             )
@@ -192,7 +259,7 @@ def main():
             t7_rows.append("\\midrule")
     macros["TableOperatorMatrixBody"] = "\n".join(t7_rows)
 
-    # D. Table 8: Layer 1 McNemar Tests
+    # D. Table 8: Layer 1 McNemar Tests + Paired Difference 95% CI
     t8_rows = []
     for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
         mc_m = metrics["layer1_mcnemar"].get(m_id, {})
@@ -204,7 +271,8 @@ def main():
             sig_str = "Significant ($p < 0.05$)" if r["p_val"] < 0.05 else "Not significant ($p \\ge 0.05$)"
             t8_rows.append(
                 f"\\texttt{{{m_id}}} & \\textbf{{CT1 vs.\\ {comp_t}}} & {r['b']} & {r['c']} & "
-                f"${r['net']:+d}$ units & {r['chi2']:.3f} & {r['p_val']:.4f} & {sig_str} \\\\"
+                f"${r['delta_pp']:+.2f}$ [{r['ci_low_pp']:+.2f}, {r['ci_high_pp']:+.2f}] pp & "
+                f"{r['chi2']:.3f} & {r['p_val']:.4f} & {sig_str} \\\\"
             )
         if idx_m == 0:
             t8_rows.append("\\midrule")

@@ -82,29 +82,50 @@ def main():
     ax1.set_ylim(0, max(max(l_schr) + max(l_hi), max(q_schr) + max(q_hi)) + 16)
     ax1.legend(loc="upper right", framealpha=0.92)
 
-    # Panel (b): Pair Invariance Rate (y_hat_orig == y_hat_mut, %)
+    # Panel (b): Pair Invariance Rate vs. Expected PIR under Independence + Fisher Exact p
     l_inv = [core["llama3.1:8b"][t]["pair_invariance_pct"] for t in t_keys]
     q_inv = [core["qwen2.5-coder:14b"][t]["pair_invariance_pct"] for t in t_keys]
+    l_exp = [core["llama3.1:8b"][t]["exp_pir_pct"] for t in t_keys]
+    q_exp = [core["qwen2.5-coder:14b"][t]["exp_pir_pct"] for t in t_keys]
+    l_fp = [core["llama3.1:8b"][t]["fisher_exact_p1"] for t in t_keys]
+    q_fp = [core["qwen2.5-coder:14b"][t]["fisher_exact_p1"] for t in t_keys]
 
-    ri1 = ax2.bar(x - width / 2, l_inv, width, label="LLaMA-3.1 8B",
+    ri1 = ax2.bar(x - width / 2, l_inv, width, label="LLaMA-3.1 8B (Obs.)",
                   color="#3b7bb8", edgecolor="#102a43", linewidth=0.8)
-    ri2 = ax2.bar(x + width / 2, q_inv, width, label="Qwen2.5-Coder 14B",
+    ri2 = ax2.bar(x + width / 2, q_inv, width, label="Qwen2.5-Coder 14B (Obs.)",
                   color="#eb7a26", edgecolor="#5c2800", linewidth=0.8)
 
-    for rect in ri1:
-        h = rect.get_height()
-        ax2.annotate(f"{h:.1f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
-                     xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8, fontweight="bold")
-    for rect in ri2:
-        h = rect.get_height()
-        ax2.annotate(f"{h:.1f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
-                     xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8, fontweight="bold")
+    # Overlay Expected PIR under independence as black horizontal bars + diamond markers
+    for idx in range(len(t_keys)):
+        ax2.plot([x[idx] - width, x[idx]], [l_exp[idx], l_exp[idx]], color="#0f172a", linestyle="--", linewidth=1.4, zorder=4)
+        ax2.plot([x[idx], x[idx] + width], [q_exp[idx], q_exp[idx]], color="#0f172a", linestyle="--", linewidth=1.4, zorder=4)
+    ax2.scatter(x - width / 2, l_exp, color="#0f172a", marker="D", s=26, zorder=5, label="Expected PIR (Indep.)")
+    ax2.scatter(x + width / 2, q_exp, color="#0f172a", marker="D", s=26, zorder=5)
+
+    def sig_tag(p):
+        if p < 0.001:
+            return "***"
+        if p < 0.01:
+            return "**"
+        if p < 0.05:
+            return "*"
+        return "n.s."
+
+    for idx, rect in enumerate(ri1):
+        h = max(rect.get_height(), l_exp[idx])
+        ax2.annotate(f"{rect.get_height():.1f}%\n({sig_tag(l_fp[idx])})", xy=(rect.get_x() + rect.get_width() / 2, h),
+                     xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+    for idx, rect in enumerate(ri2):
+        h = max(rect.get_height(), q_exp[idx])
+        ax2.annotate(f"{rect.get_height():.1f}%\n({sig_tag(q_fp[idx])})", xy=(rect.get_x() + rect.get_width() / 2, h),
+                     xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
 
     ax2.set_ylabel(r"Pair Invariance Rate ($\hat{y}_{\mathrm{orig}} = \hat{y}_{\mathrm{mut}}$, %)")
-    ax2.set_title("(b) Mutation Blindness (M = 40 pairs)")
+    ax2.set_title("(b) PIR vs. Independence (M = 40 pairs)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(tiers)
-    ax2.set_ylim(0, max(max(l_inv), max(q_inv)) + 18)
+    ax2.set_ylim(0, max(max(l_inv), max(q_inv)) + 24)
+    ax2.legend(loc="upper right", fontsize=7.5, framealpha=0.92)
 
     # Panel (c): Compiled PE64 Obfuscation Pilot (Obf0-Obf3, N=10)
     obf_keys = ["Obf0", "Obf1_CFF", "Obf2_Sub", "Obf3_Combined"]

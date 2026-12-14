@@ -9,7 +9,7 @@ KEEP int target(int a, int b, int c) {
     volatile unsigned int _dispatch = (((unsigned int)a * ((unsigned int)a + 1U)) & 1U) ^ 0x7f01U;
     while (_dispatch != 0U) {
         if (_dispatch == 0x7f01U) {
-            (void)b;(void)c; return ((a^0x2a)&255)==0x41; 
+            (void)b;(void)c; return (((a | 0x2a) - (a & 0x2a))&255)==0x41; 
         }
         _dispatch = 0U;
     }

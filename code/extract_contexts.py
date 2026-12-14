@@ -46,6 +46,48 @@ def extract_c_body(c_path: Path):
     return helpers, target_line
 
 
+def apply_mba_substitution(body: str, p1: str, p2: str, p3: str) -> str:
+    """
+    Apply mathematically identity-preserving Mixed Boolean-Arithmetic (MBA)
+    substitutions across comparison, XOR, OR, AND-NOT, and relational operators
+    (handles both spaced and unspaced C formatting).
+    """
+    mba = body
+    # 1. Zero-comparison identities (works with or without whitespace)
+    mba = re.sub(r"!=\s*0\b", f"!= (({p2} & ~{p2}) | 0x0)", mba)
+    mba = re.sub(r"==\s*0\b", f"== (({p3} ^ {p3}) & 0xff)", mba)
+    # 2. Bitwise XOR identity: (x ^ k) == ((x | k) - (x & k))
+    mba = re.sub(
+        rf"\(\s*{re.escape(p1)}\s*\^\s*(0x[0-9a-fA-F]+|\d+)\s*\)",
+        rf"(({p1} | \1) - ({p1} & \1))",
+        mba,
+    )
+    # 3. Bitwise OR-1 identity: x | 1 == ((x ^ 1) + (x & 1))
+    mba = re.sub(
+        rf"\b{re.escape(p1)}\s*\|\s*1\b",
+        f"(({p1} ^ 1) + ({p1} & 1))",
+        mba,
+    )
+    # 4. Bitwise AND-NOT-1 identity: x & ~1 == ((x | 1) - 1)
+    mba = re.sub(
+        rf"\b{re.escape(p1)}\s*&\s*~\s*1\b",
+        f"(({p1} | 1) - 1)",
+        mba,
+    )
+    # 5. Relational MBA subtraction identities: a >= b <=> (a + (~b) + 1) >= (c ^ c)
+    mba = re.sub(
+        rf"\b{re.escape(p1)}\s*>=\s*{re.escape(p2)}\b",
+        f"(({p1} + (~{p2}) + 1) >= ({p3} ^ {p3}))",
+        mba,
+    )
+    mba = re.sub(
+        rf"\b{re.escape(p1)}\s*>\s*{re.escape(p2)}\b",
+        f"(({p1} + (~{p2}) + 1) > ({p3} ^ {p3}))",
+        mba,
+    )
+    return mba
+
+
 def to_ghidra_stripped_pseudocode(sid: str, variant: str, helpers: list, target_line: str, obf_level: int = 0) -> str:
     """
     Transform C source into a normalized decompiler-style stripped pseudocode representation (CT1).
@@ -92,8 +134,7 @@ def to_ghidra_stripped_pseudocode(sid: str, variant: str, helpers: list, target_
             "}"
         )
     elif obf_level == 2:
-        body_mba = body_p.replace("!= 0", "^ 0x0 != ((param_2 & ~param_2))")
-        body_mba = body_mba.replace("== 0", "== ((param_3 ^ param_3) & 0xff)")
+        body_mba = apply_mba_substitution(body_p, "param_1", "param_2", "param_3")
         return (
             "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\n"
             "ulong FUN_140001140(int param_1, int param_2, int param_3)\n"
@@ -102,7 +143,7 @@ def to_ghidra_stripped_pseudocode(sid: str, variant: str, helpers: list, target_
             "}"
         )
     else:
-        body_mba = body_p.replace("!= 0", "^ 0x0 != ((param_2 & ~param_2))")
+        body_mba = apply_mba_substitution(body_p, "param_1", "param_2", "param_3")
         return (
             "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\n"
             "ulong FUN_140001140(int param_1, int param_2, int param_3)\n"

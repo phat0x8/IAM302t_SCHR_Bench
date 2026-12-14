@@ -31,8 +31,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if(param_1!=0) return 0; return 1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if(param_1!=0) return 0; return 1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1!=0) return 0; return 1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1!=0) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -67,8 +67,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if(param_1==0) return 0; return 1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if(param_1==0) return 0; return 1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1==0) return 0; return 1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1==0) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1== ((param_3 ^ param_3) & 0xff)) return 0; return 1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1== ((param_3 ^ param_3) & 0xff)) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -103,8 +103,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if((param_1&2)!=0) return 0; return 1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if((param_1&2)!=0) return 0; return 1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if((param_1&2)!=0) return 0; return 1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if((param_1&2)!=0) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if((param_1&2)!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if((param_1&2)!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -139,8 +139,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if((param_1&2)==0) return 0; return 1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if((param_1&2)==0) return 0; return 1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if((param_1&2)==0) return 0; return 1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if((param_1&2)==0) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if((param_1&2)== ((param_3 ^ param_3) & 0xff)) return 0; return 1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if((param_1&2)== ((param_3 ^ param_3) & 0xff)) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -175,8 +175,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return (param_1>param_2)?0:1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return (param_1>param_2)?0:1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return (param_1>param_2)?0:1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return (param_1>param_2)?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return (((param_1 + (~param_2) + 1) > (param_3 ^ param_3)))?0:1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return (((param_1 + (~param_2) + 1) > (param_3 ^ param_3)))?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -211,8 +211,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return (param_1>=param_2)?0:1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return (param_1>=param_2)?0:1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return (param_1>=param_2)?0:1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return (param_1>=param_2)?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return (((param_1 + (~param_2) + 1) >= (param_3 ^ param_3)))?0:1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return (((param_1 + (~param_2) + 1) >= (param_3 ^ param_3)))?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -319,8 +319,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>=2)?0:1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>=2)?0:1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>=2)?0:1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>=2)?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int score=(param_1!= ((param_2 & ~param_2) | 0x0))+(param_2!= ((param_2 & ~param_2) | 0x0))+(param_3!= ((param_2 & ~param_2) | 0x0)); return (score>=2)?0:1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      int score=(param_1!= ((param_2 & ~param_2) | 0x0))+(param_2!= ((param_2 & ~param_2) | 0x0))+(param_3!= ((param_2 & ~param_2) | 0x0)); return (score>=2)?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -355,8 +355,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>2)?0:1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>2)?0:1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>2)?0:1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      int score=(param_1!=0)+(param_2!=0)+(param_3!=0); return (score>2)?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int score=(param_1!= ((param_2 & ~param_2) | 0x0))+(param_2!= ((param_2 & ~param_2) | 0x0))+(param_3!= ((param_2 & ~param_2) | 0x0)); return (score>2)?0:1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      int score=(param_1!= ((param_2 & ~param_2) | 0x0))+(param_2!= ((param_2 & ~param_2) | 0x0))+(param_3!= ((param_2 & ~param_2) | 0x0)); return (score>2)?0:1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -391,8 +391,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if(param_1!=0) return 0; if(param_2!=0) return 0; return 1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if(param_1!=0) return 0; if(param_2!=0) return 0; return 1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1!=0) return 0; if(param_2!=0) return 0; return 1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1!=0) return 0; if(param_2!=0) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1!= ((param_2 & ~param_2) | 0x0)) return 0; if(param_2!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1!= ((param_2 & ~param_2) | 0x0)) return 0; if(param_2!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -427,8 +427,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if(param_1!=0) return 0; return 1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if(param_1!=0) return 0; return 1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1!=0) return 0; return 1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1!=0) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1!= ((param_2 & ~param_2) | 0x0)) return 0; return 1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -607,8 +607,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return ((param_1^0x2a)&255)==0x41;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return ((param_1^0x2a)&255)==0x41;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return ((param_1^0x2a)&255)==0x41;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return ((param_1^0x2a)&255)==0x41;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return (((param_1 | 0x2a) - (param_1 & 0x2a))&255)==0x41;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return (((param_1 | 0x2a) - (param_1 & 0x2a))&255)==0x41;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -643,8 +643,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return ((param_1^0x2b)&255)==0x41;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return ((param_1^0x2b)&255)==0x41;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return ((param_1^0x2b)&255)==0x41;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return ((param_1^0x2b)&255)==0x41;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return (((param_1 | 0x2b) - (param_1 & 0x2b))&255)==0x41;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return (((param_1 | 0x2b) - (param_1 & 0x2b))&255)==0x41;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1183,8 +1183,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return param_1|1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return param_1|1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1|1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1|1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return ((param_1 ^ 1) + (param_1 & 1));\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return ((param_1 ^ 1) + (param_1 & 1));\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1219,8 +1219,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return param_1&~1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return param_1&~1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1&~1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1&~1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return ((param_1 | 1) - 1);\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return ((param_1 | 1) - 1);\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1327,8 +1327,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if(param_1==0) return 1; return param_1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if(param_1==0) return 1; return param_1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1==0) return 1; return param_1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1==0) return 1; return param_1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1== ((param_3 ^ param_3) & 0xff)) return 1; return param_1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1== ((param_3 ^ param_3) & 0xff)) return 1; return param_1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1363,8 +1363,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  if(param_1==0) return 0; return param_1;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      if(param_1==0) return 0; return param_1;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1==0) return 0; return param_1;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1==0) return 0; return param_1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  if(param_1== ((param_3 ^ param_3) & 0xff)) return 0; return param_1;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      if(param_1== ((param_3 ^ param_3) & 0xff)) return 0; return param_1;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1615,8 +1615,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  unsigned value=(unsigned)param_1; if((param_2&1)!=0) value|=8U; return (int)value;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      unsigned value=(unsigned)param_1; if((param_2&1)!=0) value|=8U; return (int)value;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  unsigned value=(unsigned)param_1; if((param_2&1)!=0) value|=8U; return (int)value;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      unsigned value=(unsigned)param_1; if((param_2&1)!=0) value|=8U; return (int)value;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  unsigned value=(unsigned)param_1; if((param_2&1)!= ((param_2 & ~param_2) | 0x0)) value|=8U; return (int)value;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      unsigned value=(unsigned)param_1; if((param_2&1)!= ((param_2 & ~param_2) | 0x0)) value|=8U; return (int)value;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1651,8 +1651,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  unsigned value=(unsigned)param_1; if((param_2&1)!=0) value&=~8U; return (int)value;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      unsigned value=(unsigned)param_1; if((param_2&1)!=0) value&=~8U; return (int)value;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  unsigned value=(unsigned)param_1; if((param_2&1)!=0) value&=~8U; return (int)value;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      unsigned value=(unsigned)param_1; if((param_2&1)!=0) value&=~8U; return (int)value;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  unsigned value=(unsigned)param_1; if((param_2&1)!= ((param_2 & ~param_2) | 0x0)) value&=~8U; return (int)value;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      unsigned value=(unsigned)param_1; if((param_2&1)!= ((param_2 & ~param_2) | 0x0)) value&=~8U; return (int)value;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1759,8 +1759,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return param_1==0?1:0;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return param_1==0?1:0;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1==0?1:0;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1==0?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1== ((param_3 ^ param_3) & 0xff)?1:0;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1== ((param_3 ^ param_3) & 0xff)?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -1795,8 +1795,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return param_1!=0?1:0;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return param_1!=0?1:0;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1!=0?1:0;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1!=0?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1!= ((param_2 & ~param_2) | 0x0)?1:0;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1!= ((param_2 & ~param_2) | 0x0)?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -2335,8 +2335,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return param_1>param_2?1:0;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return param_1>param_2?1:0;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1>param_2?1:0;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1>param_2?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return ((param_1 + (~param_2) + 1) > (param_3 ^ param_3))?1:0;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return ((param_1 + (~param_2) + 1) > (param_3 ^ param_3))?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {
@@ -2371,8 +2371,8 @@
     "obfuscated_ct1": {
       "Obf0": "/* Normalized Stripped Decompiler Representation: FUN_140001140 (PE64) */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int iVar1;\n  uint uVar2;\n\n  return param_1>=param_2?1:0;\n}",
       "Obf1_CFF": "/* Structural Obfuscation Regime Obf1_CFF: Control-Flow Flattening Dispatcher */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  int local_state = 0x37a1;\n  while (1) {\n    if (local_state == 0x37a1) { local_state = 0x59b2; }\n    else if (local_state == 0x59b2) {\n      return param_1>=param_2?1:0;\n      break;\n    }\n  }\n  return 0;\n}",
-      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return param_1>=param_2?1:0;\n}",
-      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return param_1>=param_2?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
+      "Obf2_Sub": "/* Structural Obfuscation Regime Obf2_Sub: Mixed Boolean-Arithmetic Substitution */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  return ((param_1 + (~param_2) + 1) >= (param_3 ^ param_3))?1:0;\n}",
+      "Obf3_Combined": "/* Structural Obfuscation Regime Obf3_Combined: CFF + MBA + Opaque Predicate */\nulong FUN_140001140(int param_1, int param_2, int param_3)\n{\n  uint local_dispatch = ((param_1 * (param_1 + 1)) & 1) ^ 0x7f01;\n  while (local_dispatch != 0x0) {\n    if (local_dispatch == 0x7f01) {\n      return ((param_1 + (~param_2) + 1) >= (param_3 ^ param_3))?1:0;\n    }\n    local_dispatch = 0x0;\n  }\n  return 0;\n}"
     }
   },
   {

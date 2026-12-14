@@ -8,5 +8,5 @@
 KEEP int target(int a, int b, int c) {
     volatile int _mba_mask = (b & ~b);
     (void)_mba_mask;
-    (void)b;(void)c; return a!=0?1:0; 
+    (void)b;(void)c; return a!= ((b & ~b) | 0x0)?1:0; 
 }
