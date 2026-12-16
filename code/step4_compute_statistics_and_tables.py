@@ -108,6 +108,117 @@ def fisher_exact_2x2(a: int, b: int, c: int, d: int):
     return round(min(1.0, p_less), 4), round(min(1.0, p_two), 4)
 
 
+def fisher_exact_2x2_greater(a: int, b: int, c: int, d: int):
+    """One-sided (greater) and two-sided Fisher's exact test on [[a, b], [c, d]]."""
+    r1 = a + b
+    r2 = c + d
+    c1 = a + c
+    n = r1 + r2
+    if n == 0:
+        return 1.0, 1.0
+
+    def hypergeom_p(x_a: int) -> float:
+        x_c = c1 - x_a
+        return (math.comb(r1, x_a) * math.comb(r2, x_c)) / math.comb(n, c1)
+
+    lo = max(0, r1 + c1 - n)
+    hi = min(r1, c1)
+    p_obs = hypergeom_p(a)
+    p_greater = sum(hypergeom_p(x) for x in range(a, hi + 1))
+    p_two = sum(hypergeom_p(x) for x in range(lo, hi + 1) if hypergeom_p(x) <= p_obs + 1e-12)
+    return round(min(1.0, p_greater), 4), round(min(1.0, p_two), 4)
+
+
+def compute_binary_label_bias(records: dict, binary_ids: list[str], seed: int = 42, n_perm: int = 10000) -> dict:
+    """
+    Computes the 70-variant binary confusion matrix (y*=0 vs y*=1), positive-label
+    prediction rate p_hat_1, label-prior null PIR (p_hat_1^2 + p_hat_0^2 + permutation p),
+    conditional-on-y* independent PIR, and conditional-on-y* 2x2 Fisher's exact test
+    for residual pair-level invariance beyond output-label prior bias.
+    """
+    cm = Counter()
+    preds_bin = []
+    pair_inv_bin = 0
+    c00 = c01 = c10 = c11 = 0
+
+    for pid in binary_ids:
+        ro = records[f"{pid}_original"]
+        rm = records[f"{pid}_mutant"]
+        if ro["predicted_return"] == rm["predicted_return"]:
+            pair_inv_bin += 1
+        r_y0 = ro if int(ro["ground_truth"]) == 0 else rm
+        r_y1 = ro if int(ro["ground_truth"]) == 1 else rm
+        p0 = int(r_y0["predicted_return"])
+        p1 = int(r_y1["predicted_return"])
+        if p0 == 0 and p1 == 0:
+            c00 += 1
+        elif p0 == 0 and p1 == 1:
+            c01 += 1
+        elif p0 != 0 and p1 == 0:
+            c10 += 1
+        else:
+            c11 += 1
+        for r in (ro, rm):
+            gt = int(r["ground_truth"])
+            pr = int(r["predicted_return"])
+            cm[(gt, pr if pr in (0, 1) else "other")] += 1
+            preds_bin.append(pr)
+
+    n_bin = len(preds_bin)
+    m_bin = len(binary_ids)
+    cnt_1 = sum(1 for x in preds_bin if x == 1)
+    cnt_0 = sum(1 for x in preds_bin if x == 0)
+    p1_hat = cnt_1 / n_bin
+    p0_hat = cnt_0 / n_bin
+    null1_pir = p1_hat ** 2 + p0_hat ** 2
+
+    rng = random.Random(seed)
+    obs_pir_bin = pair_inv_bin / m_bin
+    ge_cnt = 0
+    shuf = list(preds_bin)
+    for _ in range(n_perm):
+        rng.shuffle(shuf)
+        inv_c = sum(1 for i in range(0, n_bin, 2) if shuf[i] == shuf[i + 1])
+        if (inv_c / m_bin) >= obs_pir_bin - 1e-12:
+            ge_cnt += 1
+    perm_p = ge_cnt / n_perm
+
+    q0_0 = cm[(0, 0)] / m_bin
+    q1_0 = cm[(0, 1)] / m_bin
+    q0_1 = cm[(1, 0)] / m_bin
+    q1_1 = cm[(1, 1)] / m_bin
+    null2_cond_indep = q0_0 * q0_1 + q1_0 * q1_1
+
+    err_y0 = cm[(0, 1)] + cm[(0, "other")]
+    err_y1 = cm[(1, 0)] + cm[(1, "other")]
+    cf_p1, cf_p2 = fisher_exact_2x2_greater(c00, c01, c10, c11)
+
+    return {
+        "n_bin_variants": n_bin,
+        "m_bin_pairs": m_bin,
+        "y0_pred0": cm[(0, 0)],
+        "y0_pred1": cm[(0, 1)],
+        "y0_other": cm[(0, "other")],
+        "y1_pred0": cm[(1, 0)],
+        "y1_pred1": cm[(1, 1)],
+        "y1_other": cm[(1, "other")],
+        "err_y0_cnt": err_y0,
+        "err_y0_pct": round(err_y0 / m_bin * 100.0, 1),
+        "err_y1_cnt": err_y1,
+        "err_y1_pct": round(err_y1 / m_bin * 100.0, 1),
+        "pred1_cnt": cnt_1,
+        "p_hat_1_pct": round(p1_hat * 100.0, 1),
+        "bin_pir_cnt": pair_inv_bin,
+        "bin_pir_pct": round(obs_pir_bin * 100.0, 1),
+        "null1_label_prior_pct": round(null1_pir * 100.0, 1),
+        "null1_perm_p": round(perm_p, 4),
+        "null2_cond_indep_pct": round(null2_cond_indep * 100.0, 1),
+        "cond_table": {"c00": c00, "c01": c01, "c10": c10, "c11": c11},
+        "cond_fisher_p1": cf_p1,
+        "cond_fisher_p2": cf_p2,
+    }
+
+
 def simple_bleu_similarity(text_a: str, text_b: str) -> float:
     toks_a = [w.lower() for w in (text_a or "").split() if w.strip()]
     toks_b = [w.lower() for w in (text_b or "").split() if w.strip()]
@@ -243,6 +354,7 @@ def compute_all_metrics(log_path: Path, mcq_path: Path, manifest_path: Path) -> 
             ),
         },
         "core_layer1": {},
+        "binary_label_bias": {},
         "category_matrix": {},
         "difficulty_matrix": {},
         "operator_matrix": {},
@@ -407,6 +519,7 @@ def compute_all_metrics(log_path: Path, mcq_path: Path, manifest_path: Path) -> 
                 "mean_latency_sec": avg_lat,
             }
             metrics["core_layer1"][m][t] = cell
+            metrics["binary_label_bias"].setdefault(m, {})[t] = compute_binary_label_bias(records, binary_ids)
 
             md_lines.append(
                 f"| `{m}` | **{t}** | {n_total} | {n_wrong} | **{schr:.1f}%** [{ci_low:.1f}%, {ci_high:.1f}%] | "
@@ -768,6 +881,9 @@ def compute_all_metrics(log_path: Path, mcq_path: Path, manifest_path: Path) -> 
                 "vs_q4_ci_high_pp": ci_hi_q,
                 "vs_q4_mcnemar_chi2": chi2_q,
                 "vs_q4_mcnemar_p": pval_q,
+                "one_sided_err_cnt": oo + mo,
+                "one_sided_err_pct": round((oo + mo) * 2.5, 1),
+                "binary_label_bias": compute_binary_label_bias(q8_recs, binary_ids),
             }
             md_lines += [
                 "",

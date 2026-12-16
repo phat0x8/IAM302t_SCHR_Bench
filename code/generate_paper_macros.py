@@ -68,11 +68,26 @@ def main():
             macros[f"{pfx}PairAccCnt"] = f"{c['both_ok_cnt']}/40"
             macros[f"{pfx}PairInvPct"] = fmt_pct(c["pair_invariance_pct"])
             macros[f"{pfx}PairInvCnt"] = f"{c['pair_invariance_cnt']}/40"
+            macros[f"{pfx}OneSidedObsPct"] = fmt_pct(c["one_sided_err_cnt"] * 2.5)
+            macros[f"{pfx}OneSidedObsCnt"] = f"{c['one_sided_err_cnt']}/40"
             macros[f"{pfx}ExpPirPct"] = fmt_pct(c["exp_pir_pct"])
             macros[f"{pfx}ExpOneSided"] = f"{c['exp_one_sided_cnt']:.1f}"
             macros[f"{pfx}ExpBothErr"] = f"{c['exp_both_err_cnt']:.2f}"
             macros[f"{pfx}FisherPOne"] = f"{c['fisher_exact_p1']:.4f}"
             macros[f"{pfx}FisherPTwo"] = f"{c['fisher_exact_p2']:.4f}"
+            # Binary label-prior bias & conditional-on-y* Fisher macros
+            blb = metrics.get("binary_label_bias", {}).get(m_id, {}).get(t_id, {})
+            if blb:
+                macros[f"{pfx}ErrYZeroPct"] = fmt_pct(blb["err_y0_pct"])
+                macros[f"{pfx}ErrYOnePct"] = fmt_pct(blb["err_y1_pct"])
+                macros[f"{pfx}PHatOne"] = fmt_pct(blb["p_hat_1_pct"])
+                macros[f"{pfx}BinPirPct"] = fmt_pct(blb["bin_pir_pct"])
+                macros[f"{pfx}BinPirCnt"] = f"{blb['bin_pir_cnt']}/35"
+                macros[f"{pfx}NullLabelPriorPct"] = fmt_pct(blb["null1_label_prior_pct"])
+                macros[f"{pfx}NullPermP"] = f"{blb['null1_perm_p']:.4f}"
+                macros[f"{pfx}CondIndepPirPct"] = fmt_pct(blb["null2_cond_indep_pct"])
+                macros[f"{pfx}CondFisherPOne"] = f"{blb['cond_fisher_p1']:.4f}"
+                macros[f"{pfx}CondFisherPTwo"] = f"{blb['cond_fisher_p2']:.4f}"
             macros[f"{pfx}OrigOnlyErr"] = str(c["orig_only_err_cnt"])
             macros[f"{pfx}MutOnlyErr"] = str(c["mut_only_err_cnt"])
             macros[f"{pfx}BothErr"] = str(c["both_err_cnt"])
@@ -161,6 +176,13 @@ def main():
         macros["LlamaQEightVsQFourCi"] = f"[{q8['vs_q4_ci_low_pp']:+.2f}, {q8['vs_q4_ci_high_pp']:+.2f}]"
         macros["LlamaQEightVsQFourP"] = f"{q8['vs_q4_mcnemar_p']:.4f}"
         macros["LlamaQEightVsQFourBC"] = f"b={q8['vs_q4_b_fixed']}, c={q8['vs_q4_c_regressed']}"
+        q8_blb = q8.get("binary_label_bias", {})
+        if q8_blb:
+            macros["LlamaQEightPHatOne"] = fmt_pct(q8_blb["p_hat_1_pct"])
+            macros["LlamaQEightBinPirPct"] = fmt_pct(q8_blb["bin_pir_pct"])
+            macros["LlamaQEightCondIndepPct"] = fmt_pct(q8_blb["null2_cond_indep_pct"])
+            macros["LlamaQEightCondFisherP"] = f"{q8_blb['cond_fisher_p1']:.4f}"
+            macros["LlamaQEightNullPermP"] = f"{q8_blb['null1_perm_p']:.4f}"
         macros["TotalLoggedEvals"] = "1,100"
     else:
         macros["TotalLoggedEvals"] = "1,020"
@@ -204,21 +226,21 @@ def main():
         macros["TableQualAuditBody"] = "\n".join(t11_rows)
 
     # Dynamic Table Bodies!
-    # A. Table 4: Core Layer 1 Results (including Expected PIR under Independence & Fisher's Exact p!)
+    # A. Table 4: Core Layer 1 Results (including One-Sided Obs vs Exp apples-to-apples & Fisher Exact p!)
     t4_rows = []
     for idx_m, m_id in enumerate(("llama3.1:8b", "qwen2.5-coder:14b")):
         if m_id not in core:
             continue
         for t_id in ("CT1", "CT2", "CT3"):
             c = core[m_id][t_id]
-            fp_str = f"\\textbf{{{c['fisher_exact_p1']:.4f}}}" if c["fisher_exact_p1"] < 0.05 else f"{c['fisher_exact_p1']:.4f}"
+            fp_str = f"\\textbf{{{c['fisher_exact_p1']:.4f}}}" if c["fisher_exact_p1"] < 0.0083 else f"{c['fisher_exact_p1']:.4f}"
             t4_rows.append(
                 f"\\texttt{{{m_id}}} & \\textbf{{{t_id}}} & {c['n_err']}/80 & "
                 f"\\textbf{{{c['schr_pct']:.1f}\\%}} [{c['ci_low']:.1f}, {c['ci_high']:.1f}] & "
                 f"{c['orig_err_pct']:.1f}\\% ({c['orig_err_cnt']}) & {c['mut_err_pct']:.1f}\\% ({c['mut_err_cnt']}) & "
                 f"\\textbf{{{c['pair_acc_pct']:.1f}\\%}} ({c['both_ok_cnt']}) & "
                 f"\\textbf{{{c['pair_invariance_pct']:.1f}\\%}} ({c['pair_invariance_cnt']}) & "
-                f"{c['exp_pir_pct']:.1f}\\% & {fp_str} & "
+                f"{c['one_sided_err_cnt']*2.5:.1f}\\% / {c['exp_pir_pct']:.1f}\\% & {fp_str} & "
                 f"{c['bleu_err']:.3f}/{c['bleu_ok']:.3f} & "
                 f"{c['bleu_auroc']:.3f} [{c['bleu_auroc_ci_low']:.2f}, {c['bleu_auroc_ci_high']:.2f}] & "
                 f"{c['mean_latency_sec']:.2f}s \\\\"
@@ -226,6 +248,28 @@ def main():
         if idx_m == 0:
             t4_rows.append("\\midrule")
     macros["TableCoreResultsBody"] = "\n".join(t4_rows)
+
+    # A2. Binary Output-Label Confusion Matrix & Label-Prior Control Table (70 Binary Variants = 35 Pairs)
+    blb_rows = []
+    def fmt_blb_row(m_label: str, tier_label: str, b: dict) -> str:
+        cf_str = f"\\textbf{{{b['cond_fisher_p1']:.4f}}}" if b["cond_fisher_p1"] < 0.0083 else f"{b['cond_fisher_p1']:.4f}"
+        return (
+            f"\\texttt{{{m_label}}} & \\textbf{{{tier_label}}} & "
+            f"{b['err_y0_pct']:.1f}\\% ({b['err_y0_cnt']}) & {b['err_y1_pct']:.1f}\\% ({b['err_y1_cnt']}) & "
+            f"\\textbf{{{b['p_hat_1_pct']:.1f}\\%}} & "
+            f"\\textbf{{{b['bin_pir_pct']:.1f}\\%}} ({b['bin_pir_cnt']}) & "
+            f"{b['null1_label_prior_pct']:.1f}\\% ({b['null1_perm_p']:.3f}) & "
+            f"{b['null2_cond_indep_pct']:.1f}\\% & {cf_str} \\\\"
+        )
+
+    for t_id in ("CT1", "CT2", "CT3"):
+        blb_rows.append(fmt_blb_row("llama3.1:8b (Q4)", t_id, metrics["binary_label_bias"]["llama3.1:8b"][t_id]))
+    if q8 and "binary_label_bias" in q8:
+        blb_rows.append(fmt_blb_row("llama3.1:8b (Q8\\_0)", "CT1", q8["binary_label_bias"]))
+    blb_rows.append("\\midrule")
+    for t_id in ("CT1", "CT2", "CT3"):
+        blb_rows.append(fmt_blb_row("qwen2.5-coder:14b", t_id, metrics["binary_label_bias"]["qwen2.5-coder:14b"][t_id]))
+    macros["TableBinaryLabelBiasBody"] = "\n".join(blb_rows)
 
     # B. Table 6: Category Matrix
     cats = ["debug_policy", "toy_decoder", "persistence_mock", "environment_mock", "control_flow"]

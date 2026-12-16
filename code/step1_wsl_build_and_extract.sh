@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # SCHR-Bench: Step 1 - Build 80 Binaries, Run E0 Sanity Check & Extract ASM/Contexts
-# Chạy trên WSL Ubuntu (ntp@NTP) hoặc Kali Linux
+# Run on WSL2 Ubuntu or Kali Linux (requires x86_64-w64-mingw32-gcc and objdump)
 # ==============================================================================
 set -e
 
